@@ -6,8 +6,72 @@ const translate = document.getElementById("translate");
 const enhance = document.getElementById("enhance");
 const generate = document.getElementById("generate");
 const status = document.getElementById("status");
+const draftStatus = document.getElementById("draft-status");
 let busy = false;
+let restoring = true;
 let translatedInput = null;
+let revision = 0;
+let pendingDraft = null;
+let saveTimer;
+
+function queueDraftSave() {
+  revision = Math.max(Date.now() * 1000, revision + 1);
+  pendingDraft = {
+    revision,
+    fields: Object.fromEntries(input.map(id => [id, fields[id].value])),
+    translatedInput,
+  };
+  draftStatus.textContent = "下書きを保存中…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveDraft(), 200);
+}
+
+async function saveDraft(keepalive = false) {
+  const draft = pendingDraft;
+  if (!draft) return;
+  try {
+    const response = await fetch("/api/draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draft),
+      keepalive,
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    if (pendingDraft !== draft) return;
+    pendingDraft = null;
+    draftStatus.textContent = result.revision === draft.revision
+      ? "下書きを保存しました。"
+      : "別のタブに新しい下書きがあります。";
+  } catch (error) {
+    if (pendingDraft === draft) {
+      draftStatus.textContent = "下書きを保存できませんでした。 " + error.message;
+    }
+  }
+}
+
+async function restoreDraft() {
+  try {
+    const response = await fetch("/api/draft");
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    if (!result.draft) {
+      draftStatus.textContent = "入力内容はこのPCに自動保存されます。";
+      return;
+    }
+    const draft = result.draft;
+    for (const id of input) fields[id].value = draft.fields[id];
+    revision = draft.revision;
+    translatedInput = draft.translatedInput;
+    draftStatus.textContent = "下書きを復元しました。";
+    showStatus(translationIsCurrent() ? "英文を確認してください。" : "原文と用語集を確認して翻訳してください。");
+  } catch (error) {
+    draftStatus.textContent = "下書きを復元できませんでした。 " + error.message;
+  } finally {
+    restoring = false;
+    updateControls();
+  }
+}
 
 function translationIsCurrent() {
   return translatedInput?.source === fields.source.value
@@ -15,11 +79,12 @@ function translationIsCurrent() {
 }
 
 function updateControls() {
-  translate.disabled = busy || !fields.source.value.trim();
+  const locked = restoring || busy;
+  translate.disabled = locked || !fields.source.value.trim();
   const ready = translationIsCurrent() && fields.english.value.trim();
-  enhance.disabled = busy || !ready;
-  generate.disabled = busy || !ready;
-  for (const field of Object.values(fields)) field.disabled = busy;
+  enhance.disabled = locked || !ready;
+  generate.disabled = locked || !ready;
+  for (const field of Object.values(fields)) field.disabled = locked;
 }
 
 function showStatus(text, error = false) {
@@ -53,9 +118,18 @@ for (const field of [fields.source, fields.glossary]) {
   field.addEventListener("input", () => {
     showStatus(translationIsCurrent() ? "英文を確認してください。" : "原文と用語集を確認して翻訳してください。");
     updateControls();
+    queueDraftSave();
   });
 }
-fields.english.addEventListener("input", updateControls);
+fields.english.addEventListener("input", () => {
+  updateControls();
+  queueDraftSave();
+});
+fields.seed.addEventListener("input", queueDraftSave);
+window.addEventListener("pagehide", () => {
+  clearTimeout(saveTimer);
+  saveDraft(true);
+});
 
 translate.addEventListener("click", () => {
   const source = fields.source.value;
@@ -63,6 +137,7 @@ translate.addEventListener("click", () => {
   run("translate", { text: source, glossary }, "PLaMo で翻訳中…", result => {
     translatedInput = { source, glossary };
     fields.english.value = result.text;
+    queueDraftSave();
     showStatus("翻訳できました。英文を確認・編集できます。");
   });
 });
@@ -70,6 +145,7 @@ translate.addEventListener("click", () => {
 enhance.addEventListener("click", () => {
   run("enhance", { text: fields.english.value }, "Gemma で補足中…", result => {
     fields.english.value = result.text;
+    queueDraftSave();
     showStatus("補足できました。画像に渡す英文を確認してください。");
   });
 });
@@ -85,3 +161,4 @@ generate.addEventListener("click", () => {
 });
 
 updateControls();
+restoreDraft();

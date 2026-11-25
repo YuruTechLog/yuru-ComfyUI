@@ -23,6 +23,8 @@ ASSETS = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
 ACTIONS = {"/api/translate", "/api/enhance", "/api/generate"}
+DRAFT = WORK / "web-draft.json"
+DRAFT_FIELDS = ("source", "glossary", "english", "seed")
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -33,6 +35,35 @@ class LocalServer(ThreadingHTTPServer):
         self.children = []
         self.generated = set()
         self.operation = Lock()
+        self.draft_lock = Lock()
+
+
+def read_draft():
+    try:
+        return json.loads(DRAFT.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+def save_draft(data):
+    revision = data.get("revision")
+    fields = data.get("fields")
+    translated = data.get("translatedInput")
+    if (type(revision) is not int or not 0 < revision < 2**53
+            or not isinstance(fields, dict)
+            or any(not isinstance(fields.get(key), str) for key in DRAFT_FIELDS)
+            or (translated is not None and (
+                not isinstance(translated, dict)
+                or any(not isinstance(translated.get(key), str) for key in ("source", "glossary"))
+            ))):
+        raise ValueError("下書きの形式を確認してください。")
+    current = read_draft()
+    if current is not None and current["revision"] >= revision:
+        return current["revision"]
+    temp = DRAFT.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
+    temp.replace(DRAFT)
+    return revision
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -58,6 +89,15 @@ class Handler(BaseHTTPRequestHandler):
             name, content_type = ASSETS[self.path]
             self.send_bytes(200, (STATIC / name).read_bytes(), content_type)
             return
+        if self.path == "/api/draft":
+            try:
+                with self.server.draft_lock:
+                    draft = read_draft()
+            except (OSError, ValueError) as error:
+                self.send_json(500, {"error": f"下書きを読み込めませんでした。{error}"})
+            else:
+                self.send_json(200, {"draft": draft})
+            return
         name = self.path.removeprefix("/images/")
         if self.path.startswith("/images/") and name in self.server.generated:
             self.send_bytes(200, (OUTPUT / name).read_bytes(), "image/png")
@@ -68,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != AUTHORITY or self.headers.get("Origin") != ORIGIN:
             self.send_json(403, {"error": "ローカル操作ページから実行してください。"})
             return
-        if self.path not in ACTIONS:
+        if self.path not in ACTIONS and self.path != "/api/draft":
             self.send_json(404, {"error": "操作が見つかりません。"})
             return
         if self.headers.get_content_type() != "application/json":
@@ -84,6 +124,20 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("入力形式を確認してください。")
         except (OSError, ValueError) as error:
             self.send_json(400, {"error": str(error)})
+            return
+
+        if self.path == "/api/draft":
+            try:
+                with self.server.draft_lock:
+                    revision = save_draft(data)
+            except (OSError, ValueError, KeyError) as error:
+                self.send_json(400, {"error": str(error)})
+            else:
+                try:
+                    self.send_json(200, {"revision": revision})
+                except (BrokenPipeError, ConnectionResetError):
+                    # タブを閉じた後も保存結果はディスクに残る。
+                    pass
             return
 
         if not self.server.operation.acquire(blocking=False):
