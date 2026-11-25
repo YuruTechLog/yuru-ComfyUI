@@ -1,0 +1,14 @@
+/.venv/
+/ComfyUI/
+/ComfyUI_windows_portable/
+/models/
+/input/
+/output/
+/.env
+/.env.*
+*.safetensors
+*.ckpt
+*.gguf
+*.pt
+*.pth
+*.onnx
