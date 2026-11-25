@@ -49,6 +49,21 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'a
 
 ## 日本語から Anima-Turbo で生成する
 
+### Windows のメニューから使う
+
+`C:\AI\AnimaPrompt\AnimaPrompt.cmd` をダブルクリックする。リポジトリから直接起動する場合は [tools/anima_prompt.cmd](../tools/anima_prompt.cmd) を開く。日本語と用語集は `C:\AI\AnimaPrompt` のテキストファイルに保存する。
+
+1. 「原文を編集」で日本語を書く。次に「PLaMo で翻訳」を選ぶ。
+2. 配役や造語がずれていたら「用語集を編集」で `原語 => 訳語` を追加し、再翻訳する。
+3. 描写が足りなければ「Gemma で補足」を選ぶ。「画像に渡す英文を編集」で最終確認する。
+4. 「Anima-Turbo で生成」を選ぶと、確認済みの英文で生成し、保存先を表示する。翻訳だけなら表示された英文を使って終了できる。
+
+再翻訳すると画像に渡す英文も新しい訳に更新される。「Gemma で補足」は翻訳結果を読み、画像に渡す英文だけを更新する。
+
+Ollama と ComfyUI は必要になったときに起動する。すでに起動しているサーバーは再利用する。メニューが起動したサーバーはメニュー終了時に停止する。最初の翻訳にはモデルの取得が必要なため、未導入の場合は以下の取得手順を実行する。
+
+### PowerShell から使う
+
 Ollama の Windows ZIP 版を `C:\AI\Ollama` に展開する。PowerShell でモデルの保存先を指定してサーバーを起動する。
 
 ```powershell
