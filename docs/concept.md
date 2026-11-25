@@ -18,3 +18,19 @@ Set-Location -LiteralPath C:\AI\ComfyUI_windows_portable
 ```
 
 静止画生成には、使うワークフローに対応する画像生成モデルが必要。単一ファイルのチェックポイントを読み込むワークフローでは、そのモデルを `ComfyUI\models\checkpoints` に配置し、画面で選ぶ。
+
+## 最初のアニメ画像
+
+[Counterfeit V3.0 の修正版 FP16](https://huggingface.co/gsdf/Counterfeit-V3.0/blob/d8ce63b3eb8e9102e54b3fcc07f9cb7a28ef30fc/Counterfeit-V3.0_fix_fp16.safetensors) を `ComfyUI\models\checkpoints` に配置する。ライセンスは CreativeML Open RAIL-M。
+
+画面の標準のテキスト画像生成ワークフローで `Counterfeit-V3.0_fix_fp16.safetensors` を選び、512 × 512、バッチ1、20ステップから試す。
+
+同じ設定とシードで再現するには、ComfyUI を起動し、リポジトリ直下で次を実行する。[ワークフロー JSON](../workflows/anime-first.api.json) の `2` 番ノードが画像の指示文。
+
+```powershell
+$workflow = Get-Content -LiteralPath .\workflows\anime-first.api.json -Raw | ConvertFrom-Json
+$body = @{ prompt = $workflow } | ConvertTo-Json -Depth 20
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'application/json' -Body $body
+```
+
+出力先は `C:\AI\ComfyUI_windows_portable\ComfyUI\output`。ファイル名は `yuru-anime-first_` で始まる。
