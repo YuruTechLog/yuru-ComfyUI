@@ -46,3 +46,24 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'a
 | `vae` | `qwen_image_vae.safetensors` |
 
 画面に [Turbo](../workflows/anima-turbo.json) または [Aesthetic](../workflows/anima-aesthetic.json) をドラッグ＆ドロップして、実行ボタンを押す。どちらも窓辺の猫のプロンプト、シード 5060、768 × 768、バッチ1。Turbo は10ステップ・CFG 1、Aesthetic は30ステップ・CFG 4。生成物は ComfyUI の `output` にそれぞれ `yuru-anima-turbo_`、`yuru-anima-aesthetic_` で保存される。
+
+## 日本語から Anima-Turbo で生成する
+
+Ollama の Windows ZIP 版を `C:\AI\Ollama` に展開する。PowerShell でモデルの保存先を指定してサーバーを起動する。
+
+```powershell
+$env:OLLAMA_MODELS = 'C:\AI\Ollama\models'
+$env:OLLAMA_HOST = '127.0.0.1:11434'
+$env:OLLAMA_NO_CLOUD = '1'
+C:\AI\Ollama\ollama.exe serve
+```
+
+初回のみ別の PowerShell で `C:\AI\Ollama\ollama.exe pull gemma4:e4b` を実行する。ComfyUI を起動し、リポジトリ直下で以下を実行する。入力ファイルは UTF-8 で保存する。動物の種や固有名などを厳密に指定したいときは、`ゴマフアザラシ（spotted seals）` のように英語名を添える。
+
+```powershell
+$python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
+& $python .\tools\anima_prompt.py C:\AI\prompt.txt
+& $python .\tools\anima_prompt.py C:\AI\prompt.txt --generate --seed 5060
+```
+
+最初のコマンドは英語の描写を表示する。表示された英文を画面用ワークフローに貼り付けて編集・実行できる。2つ目は ComfyUI のキューが空のときにキャッシュ済みモデルの解放を要求し、書き換え後に LLM をアンロードして、ComfyUI に生成を依頼する。出力 PNG には実行した英文とワークフローが入り、`yuru-anima-ja_` で始まる。
