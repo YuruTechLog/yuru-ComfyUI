@@ -49,9 +49,15 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'a
 
 ## 日本語から Anima-Turbo で生成する
 
+### ローカル Web ページから使う
+
+`C:\AI\AnimaPrompt\AnimaPrompt.cmd` をダブルクリックすると、`http://127.0.0.1:8189/` が既定のブラウザーで開く。日本語と任意の用語集を入力して翻訳し、英文を確認・編集する。描写を足したい場合だけ「Gemma で補足」を押す。「Anima-Turbo で生成」を押すと、その時点の英文とシードを ComfyUI に送り、保存した PNG を表示する。
+
+Web ページの入力は開いているタブで保持する。原文か用語集を変えたときは再翻訳する。サーバーを止めるときは起動したコンソールで Ctrl+C を押す。
+
 ### Windows のメニューから使う
 
-`C:\AI\AnimaPrompt\AnimaPrompt.cmd` をダブルクリックする。リポジトリから直接起動する場合は [tools/anima_prompt.cmd](../tools/anima_prompt.cmd) を開く。日本語と用語集は `C:\AI\AnimaPrompt` のテキストファイルに保存する。
+従来のメニューは `C:\AI\AnimaPrompt\AnimaPrompt.cmd --menu` で開く。リポジトリから直接使う場合は [tools/anima_prompt.cmd](../tools/anima_prompt.cmd) に同じ引数を渡す。日本語と用語集は `C:\AI\AnimaPrompt` のテキストファイルに保存する。
 
 1. 「原文を編集」で日本語を書く。次に「PLaMo で翻訳」を選ぶ。
 2. 配役や造語がずれていたら「用語集を編集」で `原語 => 訳語` を追加し、再翻訳する。

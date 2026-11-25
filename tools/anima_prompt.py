@@ -65,16 +65,15 @@ def rewrite(brief, model):
     return prompt
 
 
-def translate(brief, glossary_path):
+def translate(brief, glossary_text="", glossary_label="用語集"):
     settings = ["[plamo-translate]", "source_lang=ja", "target_lang=en"]
-    if glossary_path is not None:
-        for number, line in enumerate(glossary_path.read_text(encoding="utf-8-sig").splitlines(), 1):
-            if not line.strip():
-                continue
-            source, separator, target = line.partition("=>")
-            if not separator or not source.strip() or not target.strip() or "=>" in target:
-                raise ValueError(f"{glossary_path}:{number} に「原語 => 訳語」を1組書いてください。")
-            settings.append(f"glossary={source.strip()} => {target.strip()}")
+    for number, line in enumerate(glossary_text.splitlines(), 1):
+        if not line.strip():
+            continue
+        source, separator, target = line.partition("=>")
+        if not separator or not source.strip() or not target.strip() or "=>" in target:
+            raise ValueError(f"{glossary_label}:{number} に「原語 => 訳語」を1組書いてください。")
+        settings.append(f"glossary={source.strip()} => {target.strip()}")
 
     result = request(OLLAMA, "/api/chat", {
         "model": TRANSLATION_MODEL,
@@ -151,7 +150,11 @@ def main():
         if not brief.strip():
             raise ValueError("画像指示を入力してください。")
         if args.mode == "translate":
-            print(translate(brief, args.glossary))
+            if args.glossary is None:
+                print(translate(brief))
+            else:
+                glossary = args.glossary.read_text(encoding="utf-8-sig")
+                print(translate(brief, glossary, args.glossary))
             return
         model = args.model or MODEL
         if not 0 <= args.seed <= 2**64 - 1:

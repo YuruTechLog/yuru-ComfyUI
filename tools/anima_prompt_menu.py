@@ -58,6 +58,39 @@ def start_server(base, health, args, cwd, log_name, children, env=None):
     raise ValueError(f"サーバーを起動できませんでした。ログを確認してください。{log_path}")
 
 
+def ensure_ollama(model, children):
+    env = os.environ | {
+        "OLLAMA_HOST": "127.0.0.1:11434",
+        "OLLAMA_MODELS": str(OLLAMA_DIR / "models"),
+        "OLLAMA_NO_CLOUD": "1",
+    }
+    start_server(pipeline.OLLAMA, "/api/version", [OLLAMA_DIR / "ollama.exe", "serve"],
+                 OLLAMA_DIR, "ollama.log", children, env)
+    models = pipeline.request(pipeline.OLLAMA, "/api/tags")["models"]
+    if not any(item["name"].lower() == model.lower() for item in models):
+        raise ValueError(f"モデルがありません。Ollama で pull してください。{model}")
+
+
+def ensure_comfy(children):
+    start_server(
+        pipeline.COMFY, "/system_stats",
+        [PORTABLE / "python_embeded" / "python.exe", "-s", r"ComfyUI\main.py",
+         "--windows-standalone-build", "--listen", "127.0.0.1", "--port", "8188"],
+        PORTABLE, "comfyui.log", children,
+    )
+
+
+def stop_servers(children):
+    for process in reversed(children):
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+
+
 def edit(path):
     if not path.exists():
         path.touch()
@@ -85,11 +118,6 @@ def current_translation():
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
     children = []
-    ollama_env = os.environ | {
-        "OLLAMA_HOST": "127.0.0.1:11434",
-        "OLLAMA_MODELS": str(OLLAMA_DIR / "models"),
-        "OLLAMA_NO_CLOUD": "1",
-    }
     print(f"作業フォルダー  {WORK}")
     try:
         while True:
@@ -104,14 +132,11 @@ def main():
                     edit(GLOSSARY)
                 elif option in ("3", "4"):
                     text = read_text(SOURCE) if option == "3" else current_translation()
-                    start_server(pipeline.OLLAMA, "/api/version", [OLLAMA_DIR / "ollama.exe", "serve"],
-                                 OLLAMA_DIR, "ollama.log", children, ollama_env)
                     model = pipeline.TRANSLATION_MODEL if option == "3" else pipeline.MODEL
-                    models = pipeline.request(pipeline.OLLAMA, "/api/tags")["models"]
-                    if not any(item["name"].lower() == model.lower() for item in models):
-                        raise ValueError(f"モデルがありません。Ollama で pull してください。{model}")
+                    ensure_ollama(model, children)
                     if option == "3":
-                        result = pipeline.translate(text, GLOSSARY if GLOSSARY.is_file() else None)
+                        glossary = GLOSSARY.read_text(encoding="utf-8-sig") if GLOSSARY.is_file() else ""
+                        result = pipeline.translate(text, glossary, GLOSSARY)
                         TRANSLATED.write_text(result + "\n", encoding="utf-8")
                     else:
                         result = pipeline.rewrite(text.strip(), model)
@@ -129,12 +154,7 @@ def main():
                     seed = int(input("シード [5060] > ").strip() or "5060")
                     if not 0 <= seed <= 2**64 - 1:
                         raise ValueError("シードは 0 以上、2^64 未満で指定してください。")
-                    start_server(
-                        pipeline.COMFY, "/system_stats",
-                        [PORTABLE / "python_embeded" / "python.exe", "-s", r"ComfyUI\main.py",
-                         "--windows-standalone-build", "--listen", "127.0.0.1", "--port", "8188"],
-                        PORTABLE, "comfyui.log", children,
-                    )
+                    ensure_comfy(children)
                     filename = pipeline.generate(prompt, seed)
                     print(f"保存しました  {OUTPUT / filename}")
                 elif option == "7":
@@ -146,14 +166,7 @@ def main():
     except (EOFError, KeyboardInterrupt):
         return
     finally:
-        for process in reversed(children):
-            if process.poll() is None:
-                process.terminate()
-                try:
-                    process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait()
+        stop_servers(children)
 
 
 if __name__ == "__main__":
