@@ -16,8 +16,12 @@ section { border: 1px solid #35425c; background: #1a2435; padding: 1.25rem; bord
 label { display: block; font-weight: 650; margin: .65rem 0 .35rem; }
 label span, .hint { font-size: .9rem; }
 label span { color: #bac7dc; font-weight: 400; }
-textarea, input, button { font: inherit; }
-textarea, input { display: block; color: inherit; background: #101827; border: 1px solid #566784; border-radius: .4rem; padding: .6rem .7rem; }
+textarea, input, select, button { font: inherit; }
+textarea, input, select { display: block; color: inherit; background: #101827; border: 1px solid #566784; border-radius: .4rem; padding: .6rem .7rem; }
+select { width: 100%; }
+.prompt-kit { margin-top: 1rem; border-top: 1px solid #35425c; padding-top: .75rem; }
+.prompt-kit summary { cursor: pointer; font-weight: 650; }
+.kit-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
 textarea { width: 100%; resize: vertical; min-height: 5rem; }
 input { width: min(100%, 13rem); }
 button { min-height: 2.65rem; padding: .5rem .9rem; border: 1px solid transparent; border-radius: .4rem; font-weight: 650; cursor: pointer; }

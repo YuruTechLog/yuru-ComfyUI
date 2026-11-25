@@ -6,6 +6,7 @@ flowchart TD
     Revise["用語集を追加・修正"]
     Choice{"絵に必要な描写は足りている？"}
     Enhance["Gemma 4 E4B<br/>構図・形・位置を描写"]
+    Kit["必要に応じて2Dの描写セットを追加<br/>背景・人物・雰囲気・固有の特徴"]
     Final["画像に渡す英文を確認"]
     Comfy["ComfyUI · Anima-Turbo"]
     PNG["PNG を C:/AI 配下に保存"]
@@ -16,6 +17,7 @@ flowchart TD
     Review -->|ズレた| Revise -->|用語集を使って再翻訳| Translate
     Review -->|合っている・翻訳だけ| Text["英文を利用"]
     Review -->|合っている・画像を作る| Choice
-    Choice -->|足りない| Enhance --> Final
-    Choice -->|足りている| Final
+    Choice -->|足りない| Enhance --> Kit
+    Choice -->|足りている| Kit
+    Kit --> Final
     Final --> Comfy --> PNG

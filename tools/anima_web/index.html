@@ -29,6 +29,36 @@
         <textarea id="english" rows="10" lang="en" placeholder="翻訳結果をここで確認・編集できます。"></textarea>
         <p class="hint">配役や造語がずれたら、用語集を直して再翻訳。</p>
         <button id="enhance" type="button" class="secondary">Gemma で補足</button>
+        <details class="prompt-kit">
+          <summary>2D の描写セット</summary>
+          <label for="background">背景</label>
+          <select id="background">
+            <option value="">指定しない</option>
+            <option value="A quiet seaside town, with tiled roofs and a clear horizon beyond the harbor.">海辺の町</option>
+            <option value="A warm wooden interior with a large window and a soft view outside.">窓のある木造の室内</option>
+            <option value="A plain, light studio backdrop with ample negative space.">無地の背景</option>
+          </select>
+          <label for="character-style">人物の描き方</label>
+          <select id="character-style">
+            <option value="">指定しない</option>
+            <option value="Use clean anime line art, controlled cel shading, and clear facial expressions for the characters.">セル画風</option>
+            <option value="Use softly painted anime characters, gentle color transitions, and clean facial features.">柔らかなイラスト風</option>
+            <option value="Show the character head to toe at eye level, with a readable silhouette and clear outfit details.">全身の設定画</option>
+          </select>
+          <label for="mood">雰囲気</label>
+          <select id="mood">
+            <option value="">指定しない</option>
+            <option value="Soft amber light, muted pastel colors, and a calm, cozy atmosphere.">穏やかで暖かい</option>
+            <option value="Cool blue shadows and warm amber highlights give the scene a quiet twilight atmosphere.">静かな夕暮れ</option>
+            <option value="Bright daylight, saturated colors, and lively diagonal movement give the scene playful energy.">明るく躍動的</option>
+          </select>
+          <label for="features">キャラクター固有の特徴（英語）</label>
+          <textarea id="features" rows="3"></textarea>
+          <div class="kit-actions">
+            <button id="concept" type="button" class="secondary">潮灯の特徴を入れる</button>
+            <button id="apply-kit" type="button" class="secondary">選んだ指定を英文に追加</button>
+          </div>
+        </details>
         <div class="generate">
           <div>
             <label for="seed">シード</label>

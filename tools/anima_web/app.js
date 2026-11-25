@@ -1,12 +1,16 @@
 "use strict";
 
-const input = ["source", "glossary", "english", "seed"];
+const input = ["source", "glossary", "english", "seed", "features"];
 const fields = Object.fromEntries(input.map(id => [id, document.getElementById(id)]));
 const translate = document.getElementById("translate");
 const enhance = document.getElementById("enhance");
 const generate = document.getElementById("generate");
 const status = document.getElementById("status");
 const draftStatus = document.getElementById("draft-status");
+const kitSelectors = ["background", "character-style", "mood"].map(id => document.getElementById(id));
+const concept = document.getElementById("concept");
+const applyKit = document.getElementById("apply-kit");
+const shioakari = "The same original adult anime lighthouse keeper in every image: short asymmetrical copper-orange bob hair, a white crescent-moon hair clip above her left temple, and a short teal cape with a square amber lantern clasp at the collar. Keep her silhouette, hair color, hair clip, cape, and clasp consistent.";
 let busy = false;
 let restoring = true;
 let translatedInput = null;
@@ -60,7 +64,7 @@ async function restoreDraft() {
       return;
     }
     const draft = result.draft;
-    for (const id of input) fields[id].value = draft.fields[id];
+    for (const id of input) fields[id].value = draft.fields[id] ?? fields[id].value;
     revision = draft.revision;
     translatedInput = draft.translatedInput;
     draftStatus.textContent = "下書きを復元しました。";
@@ -84,6 +88,10 @@ function updateControls() {
   const ready = translationIsCurrent() && fields.english.value.trim();
   enhance.disabled = locked || !ready;
   generate.disabled = locked || !ready;
+  applyKit.disabled = locked || !ready
+    || ![...kitSelectors, fields.features].some(field => field.value.trim());
+  concept.disabled = locked;
+  for (const select of kitSelectors) select.disabled = locked;
   for (const field of Object.values(fields)) field.disabled = locked;
 }
 
@@ -126,6 +134,28 @@ fields.english.addEventListener("input", () => {
   queueDraftSave();
 });
 fields.seed.addEventListener("input", queueDraftSave);
+fields.features.addEventListener("input", () => {
+  updateControls();
+  queueDraftSave();
+});
+for (const select of kitSelectors) select.addEventListener("change", updateControls);
+
+concept.addEventListener("click", () => {
+  fields.features.value = shioakari;
+  updateControls();
+  queueDraftSave();
+});
+
+applyKit.addEventListener("click", () => {
+  const existing = fields.english.value.trim();
+  const extra = [fields.features, ...kitSelectors]
+    .map(field => field.value.trim())
+    .filter(value => value && !existing.includes(value));
+  if (!extra.length) return;
+  fields.english.value = [existing, ...extra].join("\n\n");
+  queueDraftSave();
+  showStatus("描写を追加しました。生成前に英文を確認してください。");
+});
 window.addEventListener("pagehide", () => {
   clearTimeout(saveTimer);
   saveDraft(true);

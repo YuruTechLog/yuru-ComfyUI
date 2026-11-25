@@ -52,6 +52,7 @@ def save_draft(data):
     if (type(revision) is not int or not 0 < revision < 2**53
             or not isinstance(fields, dict)
             or any(not isinstance(fields.get(key), str) for key in DRAFT_FIELDS)
+            or not isinstance(fields.get("features", ""), str)
             or (translated is not None and (
                 not isinstance(translated, dict)
                 or any(not isinstance(translated.get(key), str) for key in ("source", "glossary"))
