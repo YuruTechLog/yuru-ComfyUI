@@ -37,7 +37,7 @@ def start_server(base, health, args, cwd, log_name, children, env=None):
     try:
         pipeline.request(base, health, timeout=2)
         return
-    except URLError:
+    except (URLError, TimeoutError):
         pass
 
     log_path = WORK / log_name
@@ -53,7 +53,7 @@ def start_server(base, health, args, cwd, log_name, children, env=None):
         try:
             pipeline.request(base, health, timeout=2)
             return
-        except URLError:
+        except (URLError, TimeoutError):
             time.sleep(1)
     raise ValueError(f"サーバーを起動できませんでした。ログを確認してください。{log_path}")
 
