@@ -84,7 +84,7 @@ $python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
 
 ### Gemma で画像向けに補足
 
-PLaMo の訳文を確認して英語のファイルとして保存すると、Gemma で構図や見た目を補足できる。補足が不要なら、確認済みの英文を ComfyUI の [Anima-Turbo ワークフロー](../workflows/anima-turbo.json) に貼る。モードを省略すると従来どおり Gemma が日本語または英語の指示を書き換える。
+PLaMo の訳文で配役や造語がずれたら、用語集を追加・修正して同じ原文を再翻訳する。訳が合っていて構図や見た目の描写が足りない場合は、英文をファイルに保存して Gemma に渡す。描写が足りていれば、確認済みの英文を ComfyUI の [Anima-Turbo ワークフロー](../workflows/anima-turbo.json) に貼る。モードを省略すると従来どおり Gemma が日本語または英語の指示を書き換える。
 
 ```powershell
 & $python .\tools\anima_prompt.py C:\AI\translated.txt --mode enhance

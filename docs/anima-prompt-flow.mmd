@@ -2,8 +2,9 @@ flowchart TD
     JA["日本語の原文"]
     Glossary["任意の用語集<br/>原語 → 英語"]
     Translate["PLaMo 3 Translate 2B<br/>日英翻訳"]
-    Review["英文を確認・編集<br/>主体・動作・位置・用語"]
-    Choice{"画像向けの補足が必要？"}
+    Review{"配役・造語が原文どおり？"}
+    Revise["用語集を追加・修正"]
+    Choice{"絵に必要な描写は足りている？"}
     Enhance["Gemma 4 E4B<br/>構図・形・位置を描写"]
     Final["画像に渡す英文を確認"]
     Comfy["ComfyUI · Anima-Turbo"]
@@ -12,8 +13,9 @@ flowchart TD
     JA --> Translate
     Glossary -.-> Translate
     Translate --> Review
-    Review -->|翻訳だけならここまで| Text["英文を利用"]
-    Review -->|画像を作る| Choice
-    Choice -->|必要| Enhance --> Final
-    Choice -->|不要| Final
+    Review -->|ズレた| Revise -->|用語集を使って再翻訳| Translate
+    Review -->|合っている・翻訳だけ| Text["英文を利用"]
+    Review -->|合っている・画像を作る| Choice
+    Choice -->|足りない| Enhance --> Final
+    Choice -->|足りている| Final
     Final --> Comfy --> PNG
