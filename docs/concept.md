@@ -23,9 +23,9 @@ Set-Location -LiteralPath C:\AI\ComfyUI_windows_portable
 
 [Counterfeit V3.0 の修正版 FP16](https://huggingface.co/gsdf/Counterfeit-V3.0/blob/d8ce63b3eb8e9102e54b3fcc07f9cb7a28ef30fc/Counterfeit-V3.0_fix_fp16.safetensors) を `ComfyUI\models\checkpoints` に配置する。ライセンスは CreativeML Open RAIL-M。
 
-画面の標準のテキスト画像生成ワークフローで `Counterfeit-V3.0_fix_fp16.safetensors` を選び、512 × 512、バッチ1、20ステップから試す。
+画面では [anime-first.json](../workflows/anime-first.json) をキャンバスにドラッグ＆ドロップし、実行ボタンを押す。モデルと 512 × 512、バッチ1、20ステップの設定は読み込み済みで、`Save Image` ノードが PNG を保存する。`Prompt has no outputs` が出る場合は、このファイルを読み込み直し、`VAE Decode` から `Save Image` への接続を確認する。
 
-同じ設定とシードで再現するには、ComfyUI を起動し、リポジトリ直下で次を実行する。[ワークフロー JSON](../workflows/anime-first.api.json) の `2` 番ノードが画像の指示文。
+API から同じ設定とシードで再現するには、ComfyUI を起動し、リポジトリ直下で次を実行する。[API 用 JSON](../workflows/anime-first.api.json) の `2` 番ノードが画像の指示文。画面で開くファイルは `anime-first.json`。
 
 ```powershell
 $workflow = Get-Content -LiteralPath .\workflows\anime-first.api.json -Raw | ConvertFrom-Json
