@@ -1,17 +1,19 @@
 # ADR-0005 — 日英翻訳と画像向けの補足を分ける
 
-- ステータス — Proposed
+- ステータス — Accepted（2026-11-25、ユーザーが採用）
 - 日付 — 2026-11-25
 
 ## 文脈
 
 [ADR-0004](0004-local-prompt-rewriting.md) で Gemma 4 E4B に日本語から英語の画像指示への書き換えを任せた。アザラシがビーチバレーをし、造語の「さんまーへっどしゃーく」が観戦する題材では、翻訳段階で配役が崩れると、同じ Anima-Turbo でも絵が変わった。
 
-## 決定案
+## 決定
 
-- 日英翻訳には [PLaMo 3 Translate 2B Q4_K_M](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF) を使い、画像向けの補足が必要なら英文を編集する。Gemma の書き換えは既存の選択肢として扱う。
+- 日英翻訳には [PLaMo 3 Translate 2B Q4_K_M](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF) を採用する。訳文を確認し、構図や見た目の描写を補うときは Gemma 4 E4B を使う。Gemma に原文から直接画像向けの英文を書かせる既存の使い方も維持する。
 - 翻訳先を英語に固定し、繰り返し使う動物名・固有名・造語は用語集に置く。原文と用語集は別のメッセージに渡す。
 - 生成前に英文で主体・行動・観客の位置を確認できるようにする。訳文を直した場合は、その訳を比較対象に残す。
+
+[Mermaid のフロー図](../anima-prompt-flow.mmd) と [実行手順](../concept.md#日本語から-anima-turbo-で生成する) を参照。
 
 ## 実験から分かったこと
 
@@ -25,8 +27,9 @@
 Ollama のモデル保存先は `C:\AI\Ollama\models`。日本語は `user` メッセージにそのまま置き、先頭の `system` メッセージに `[plamo-translate]`、`source_lang=ja`、`target_lang=en` を指定する。用語集は `glossary=原語 => 訳語` を1行ずつ追加する。詳細は [PFN のモデルカード](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF)。
 
 - 2026-11-25、Ollama 0.40.18 の既存ランタイムが RTX 5060 Laptop の CUDA に全25レイヤーを載せて翻訳した。コンテキスト上限は 2048、temperature は 0。Ollama が報告したモデルの VRAM 割り当ては約1.70 GiB。
+- 2026-11-25、`anima_prompt.py --mode translate` の用語集あり・なしで上記の訳文を再現した。用語集ありの訳を `--mode enhance` に渡すと、Gemma の英文にも `silver-blue hammerhead shark` と観戦の役割が残った。
 - 先行事例では、小規模な英日比較で 2B と 8B が同じ俗語を誤訳した。Windows でのゲーム翻訳では、文脈が必要な訳は手直しして保持している。サイズを上げる前に、訳先・用語・文脈を明示した条件で評価する。 [英日比較](https://note.com/hacklog_stealth/n/na916f05f8f64) · [ゲーム翻訳の実装記録](https://zenn.dev/marvelousu/articles/plamo-local-translation)
 
-## 採用前に確認すること
+## 今後の評価
 
-別の題材でも、配役・固有名・数が維持されるかを見る。用語集の効果と翻訳モデルそのものの品質を混同しない。既存の画像生成スクリプトへの組み込みは、使い方が固まった段階で判断する。
+別の題材でも、配役・固有名・数が維持されるかを見る。用語集なしの訳も保存して、用語集によって変わった箇所を確認する。

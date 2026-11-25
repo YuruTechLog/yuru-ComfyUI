@@ -1,4 +1,4 @@
-"""日本語の画像指示をローカルで書き換え、任意で Anima-Turbo に渡す。"""
+"""ローカルで日英翻訳するか、画像向けに英文を補足する。"""
 
 import argparse
 import json
@@ -11,8 +11,9 @@ from urllib.request import Request, urlopen
 OLLAMA = "http://127.0.0.1:11434"
 COMFY = "http://127.0.0.1:8188"
 MODEL = "gemma4:e4b"
+TRANSLATION_MODEL = "hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M"
 WORKFLOW = Path(__file__).resolve().parents[1] / "workflows" / "anima-turbo.json"
-SYSTEM = """Translate the Japanese image brief into plain English for Anima-Turbo.
+SYSTEM = """Rewrite the Japanese or English image brief as plain English for Anima-Turbo.
 Preserve animal species, who performs each action, and each character's role and location.
 Treat Japanese common nouns in hiragana as ordinary words.
 Do not add clothing, character traits, or objects that the brief does not ask for.
@@ -64,6 +65,38 @@ def rewrite(brief, model):
     return prompt
 
 
+def translate(brief, glossary_path):
+    settings = ["[plamo-translate]", "source_lang=ja", "target_lang=en"]
+    if glossary_path is not None:
+        for number, line in enumerate(glossary_path.read_text(encoding="utf-8-sig").splitlines(), 1):
+            if not line.strip():
+                continue
+            source, separator, target = line.partition("=>")
+            if not separator or not source.strip() or not target.strip() or "=>" in target:
+                raise ValueError(f"{glossary_path}:{number} に「原語 => 訳語」を1組書いてください。")
+            settings.append(f"glossary={source.strip()} => {target.strip()}")
+
+    result = request(OLLAMA, "/api/chat", {
+        "model": TRANSLATION_MODEL,
+        "messages": [
+            {"role": "system", "content": "\n".join(settings)},
+            {"role": "user", "content": brief},
+        ],
+        "stream": False,
+        "keep_alive": 0,
+        "options": {
+            "num_ctx": 2048,
+            "num_predict": 512,
+            "temperature": 0,
+            "stop": ["<|plamo:tag|>", "<|plamo:bos|>"],
+        },
+    }, timeout=180)
+    text = result["message"]["content"].strip()
+    if not result.get("done") or result.get("done_reason") == "length" or not text:
+        raise ValueError("PLaMo が完全な訳文を返しませんでした。")
+    return text
+
+
 def generate(text, seed):
     workflow = json.loads(WORKFLOW.read_text(encoding="utf-8"))
     nodes = {node["id"]: node for node in workflow["nodes"]}
@@ -102,14 +135,25 @@ def generate(text, seed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", type=Path, help="UTF-8 の画像指示ファイル")
+    parser.add_argument("--mode", choices=("translate", "enhance"), default="enhance",
+                        help="日英翻訳（translate）または画像向け補足（enhance、既定）")
+    parser.add_argument("--glossary", type=Path, help="翻訳用の UTF-8 用語集（1行に原語 => 訳語）")
     parser.add_argument("--generate", action="store_true", help="書き換えに続けて PNG を生成する")
-    parser.add_argument("--model", default=MODEL, choices=(MODEL, "qwen3.5:4b"))
+    parser.add_argument("--model", choices=(MODEL, "qwen3.5:4b"), help="画像向け補足のモデル")
     parser.add_argument("--seed", type=int, default=5060)
     args = parser.parse_args()
+    if args.mode == "translate" and (args.generate or args.model is not None):
+        parser.error("翻訳モードでは --generate と --model は使えません。")
+    if args.mode == "enhance" and args.glossary is not None:
+        parser.error("--glossary は翻訳モード専用です。")
     try:
-        brief = args.brief.read_text(encoding="utf-8-sig").strip()
-        if not brief:
+        brief = args.brief.read_text(encoding="utf-8-sig")
+        if not brief.strip():
             raise ValueError("画像指示を入力してください。")
+        if args.mode == "translate":
+            print(translate(brief, args.glossary))
+            return
+        model = args.model or MODEL
         if not 0 <= args.seed <= 2**64 - 1:
             raise ValueError("シードは 0 以上、2^64 未満で指定してください。")
         if args.generate:
@@ -117,11 +161,11 @@ def main():
             if queue["queue_running"] or queue["queue_pending"]:
                 raise ValueError("ComfyUI のキューが空いてから実行してください。")
             request(COMFY, "/free", {"unload_models": True, "free_memory": True})
-        text = rewrite(brief, args.model)
+        text = rewrite(brief.strip(), model)
         print(text, flush=True)
         if args.generate:
             deadline = time.monotonic() + 15
-            while any(item["name"] == args.model for item in request(OLLAMA, "/api/ps")["models"]):
+            while any(item["name"] == model for item in request(OLLAMA, "/api/ps")["models"]):
                 if time.monotonic() >= deadline:
                     raise ValueError("Ollama がモデルをアンロードできませんでした。")
                 time.sleep(0.25)

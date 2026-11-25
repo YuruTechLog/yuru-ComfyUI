@@ -1,0 +1,19 @@
+flowchart TD
+    JA["日本語の原文"]
+    Glossary["任意の用語集<br/>原語 → 英語"]
+    Translate["PLaMo 3 Translate 2B<br/>日英翻訳"]
+    Review["英文を確認・編集<br/>主体・動作・位置・用語"]
+    Choice{"画像向けの補足が必要？"}
+    Enhance["Gemma 4 E4B<br/>構図・形・位置を描写"]
+    Final["画像に渡す英文を確認"]
+    Comfy["ComfyUI · Anima-Turbo"]
+    PNG["PNG を C:/AI 配下に保存"]
+
+    JA --> Translate
+    Glossary -.-> Translate
+    Translate --> Review
+    Review -->|翻訳だけならここまで| Text["英文を利用"]
+    Review -->|画像を作る| Choice
+    Choice -->|必要| Enhance --> Final
+    Choice -->|不要| Final
+    Final --> Comfy --> PNG

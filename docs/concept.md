@@ -58,12 +58,38 @@ $env:OLLAMA_NO_CLOUD = '1'
 C:\AI\Ollama\ollama.exe serve
 ```
 
-初回のみ別の PowerShell で `C:\AI\Ollama\ollama.exe pull gemma4:e4b` を実行する。ComfyUI を起動し、リポジトリ直下で以下を実行する。入力ファイルは UTF-8 で保存する。動物の種や固有名などを厳密に指定したいときは、`ゴマフアザラシ（spotted seals）` のように英語名を添える。
+使うモデルを初回だけ別の PowerShell で取得する。入力ファイルと用語集は UTF-8 で保存する。[Mermaid のフロー図](anima-prompt-flow.mmd) に翻訳から画像生成までの流れを記録している。
+
+```powershell
+C:\AI\Ollama\ollama.exe pull 'hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M'
+C:\AI\Ollama\ollama.exe pull gemma4:e4b
+```
+
+### PLaMo で日英翻訳
+
+リポジトリ直下で実行する。用語集を指定しない場合は原文のみで翻訳する。
 
 ```powershell
 $python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
+& $python .\tools\anima_prompt.py C:\AI\prompt.txt --mode translate
+& $python .\tools\anima_prompt.py C:\AI\prompt.txt --mode translate --glossary C:\AI\glossary.txt
+```
+
+用語集は `原語 => 訳語` を1行ずつ書く。空行は無視する。
+
+```text
+あざらし => seal
+さんまーへっどしゃーく => silver-blue hammerhead shark
+```
+
+### Gemma で画像向けに補足
+
+PLaMo の訳文を確認して英語のファイルとして保存すると、Gemma で構図や見た目を補足できる。補足が不要なら、確認済みの英文を ComfyUI の [Anima-Turbo ワークフロー](../workflows/anima-turbo.json) に貼る。モードを省略すると従来どおり Gemma が日本語または英語の指示を書き換える。
+
+```powershell
+& $python .\tools\anima_prompt.py C:\AI\translated.txt --mode enhance
 & $python .\tools\anima_prompt.py C:\AI\prompt.txt
 & $python .\tools\anima_prompt.py C:\AI\prompt.txt --generate --seed 5060
 ```
 
-最初のコマンドは英語の描写を表示する。表示された英文を画面用ワークフローに貼り付けて編集・実行できる。2つ目は ComfyUI のキューが空のときにキャッシュ済みモデルの解放を要求し、書き換え後に LLM をアンロードして、ComfyUI に生成を依頼する。出力 PNG には実行した英文とワークフローが入り、`yuru-anima-ja_` で始まる。
+`--generate` を付ける場合は ComfyUI を起動する。キューが空のときにキャッシュ済みモデルの解放を要求し、Gemma のアンロードを確認してから生成する。出力 PNG には実行した英文とワークフローが入り、`yuru-anima-ja_` で始まる。
