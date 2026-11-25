@@ -34,3 +34,15 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'a
 ```
 
 出力先は `C:\AI\ComfyUI_windows_portable\ComfyUI\output`。ファイル名は `yuru-anime-first_` で始まる。
+
+## Anima v1.1
+
+[CircleStone Labs の配布ファイル](https://huggingface.co/circlestone-labs/Anima/tree/6e0b2da2112573380abfb6a1435a60a994b254f2/split_files) を ComfyUI の `models` 配下に置く。
+
+| ディレクトリ | ファイル |
+| --- | --- |
+| `diffusion_models` | `anima-turbo-v1.1.safetensors`、`anima-aesthetic-v1.1.safetensors` |
+| `text_encoders` | `qwen_3_06b_base.safetensors` |
+| `vae` | `qwen_image_vae.safetensors` |
+
+画面に [Turbo](../workflows/anima-turbo.json) または [Aesthetic](../workflows/anima-aesthetic.json) をドラッグ＆ドロップして、実行ボタンを押す。どちらも窓辺の猫のプロンプト、シード 5060、768 × 768、バッチ1。Turbo は10ステップ・CFG 1、Aesthetic は30ステップ・CFG 4。生成物は ComfyUI の `output` にそれぞれ `yuru-anima-turbo_`、`yuru-anima-aesthetic_` で保存される。
