@@ -27,7 +27,7 @@ Web 版では「しおの あかりの特徴を入れる」で特徴欄に英文
 | Anima-Base v1.0 | 事前学習済みベース。多様性とスタイルの指示に対する柔軟性を重視。生成目安は30〜50ステップ、CFG 4〜5 | 顔と角度の調整を試す。LoRA の学習ベースに使う案 |
 | Anima-Turbo v1.1 | 少ないステップで生成できる蒸留版。既定の絵柄が強く、安定性が上がる一方で出力の多様性が減る。生成目安は8〜12ステップ、CFG 1 | 構図やプロンプトを素早く比較する |
 
-違いは [Anima のモデルカード](https://huggingface.co/circlestone-labs/Anima#versions) に基づく。両方で共通の Qwen3 0.6B テキストエンコーダーを使う。あかりの配役、角度、顔立ちにどちらが忠実かは未比較。比較手順は [ADR-0007](adr/0007-anima-base-turbo-evaluation.md) に記録した。
+違いは [Anima のモデルカード](https://huggingface.co/circlestone-labs/Anima#versions) に基づく。両方で共通の Qwen3 0.6B テキストエンコーダーを使う。あかりの角度・顔立ちは同一シードで一度比較したが、複数シードでの評価は未実施。比較手順は [ADR-0007](adr/0007-anima-base-turbo-evaluation.md) に記録した。
 
 ## 翻訳と画像モデルの違いを見分ける
 
@@ -40,5 +40,21 @@ Web 版では「しおの あかりの特徴を入れる」で特徴欄に英文
 
 - 同じキャラクターを違う角度、ポーズ、背景で集める。ピンの位置やケープの形が違う絵、手足が崩れた絵、ほぼ同じ構図の重複は候補から外す。
 - キャプションには共通トリガー `shioakari keeper` と、画ごとに変わる背景やポーズを書く。今回の固定したい特徴は画像側で揃える。見本の生成プロンプトは PNG メタデータから確認できる。
-- 学習ベースの候補は Anima-Base。開発元の案内に沿って初回は LLM アダプターを学習対象に含めない。Anima 用の学習器として `sd-scripts` のガイドを参照する。今回の RTX 5060 Laptop 8 GB で学習が収まるかは未計測。 [モデル開発元の学習メモ](https://huggingface.co/circlestone-labs/Anima#finetuning-tips) · [sd-scripts の Anima ガイド](https://github.com/kohya-ss/sd-scripts/blob/main/docs/anima_train_network.md)
+- 学習ベースの候補は Anima-Base。開発元の案内に沿って初回は LLM アダプターを学習対象に含めない。Anima 用の学習器として `sd-scripts` のガイドを参照する。RTX 5060 Laptop 8 GB で試験学習を実施した。結果と制約は ADR-0007 に記録した。 [モデル開発元の学習メモ](https://huggingface.co/circlestone-labs/Anima#finetuning-tips) · [sd-scripts の Anima ガイド](https://github.com/kohya-ss/sd-scripts/blob/main/docs/anima_train_network.md)
 - 比較シートは選別に使い、学習に採用する絵は1枚に1人・1視点で用意する。評価用の場面では同じシードで LoRA あり・なしを比較する。公開の学習事例はコアの外見を揃える素材と表情・ポーズを増やす素材を区別している。 [Anima のキャラクター LoRA 実験記録](https://huggingface.co/BackGwa/Character-LoRA-Anima) · [sd-scripts のデータセット設定](https://github.com/kohya-ss/sd-scripts/blob/main/docs/config_README-en.md)
+
+## しおの あかりの固定項目と検証
+
+2026-11-26、ユーザーの整理を基準に、以下の3項目を別々に確認する。固定とは毎回の判定基準として維持することで、単一ノードが完全に拘束する意味ではない。
+
+| 項目 | 基準と観察点 | 今回の方法と制約 |
+| --- | --- | --- |
+| ピン・ケープ・服装 | 正面基準の三日月ピンの形と位置、青緑のケープ丈、前の四角い留め具、紺のズボンと茶色のブーツの境目 | 全身基準・部位拡大で照合。背面に写らない仕様は未決定。部分修正はモデルに合うワークフローを確認する |
+| 体型・ポーズ | 頭身、肩・腰・膝・靴底、手足の比率。設定画では立ち姿と縮尺を揃え、体と顔の向きを別に見る | 3D姿勢は体の制御画像として使う。顔・服が同じ向きを向く保証はなく、実際に前回は正面へ引っ張られた |
+| 顔 | 目の形・色・位置、顔の輪郭、鼻と口、前髪と肌の明るさ | 正面顔の拡大と全身基準で照合。側面の隠れた形は正面1枚から確定できない |
+
+正面基準から切り出した確認用画像は `C:\AI\LoRA\shioakari\reference\detail-crops`。この画像は見た目の確認用で、各部位を独立した条件としてモデルに与えて固定できることは未検証。ピンや留め具を部分修正する際は、境界と、修正範囲外を含めた全体の整合を確認する。 [ComfyUI の部分修正](https://docs.comfy.org/tutorials/basic/inpaint)
+
+角度を揃える設定画の段階では背景・明るさ・立ち姿を固定する。素材学習ではポーズ、表情、距離や背景が異なる画像も選別して加え、学習から外したシード・画角・場面で評価する。特定の枚数やキャプション方法を成功の保証とは扱わず、画像ごとの内容と学習結果を見て調整する。 [Anima Ref Adapter の手法](https://github.com/ArcAnima/ComfyUI-Anima-Ref-Adapter/blob/main/docs/report.md) · [Anima 学習器のガイド](https://github.com/kohya-ss/sd-scripts/blob/main/docs/anima_train_network.md)
+
+参照アダプターの作者は、外見は参照画像に任せて場面やポーズをプロンプトで指定する使い方を案内している。前回の20方向では外見の文章も付けたため、同じ参照・姿勢・シードで外見指定の有無を比較する。 [Anima Ref Adapter](https://github.com/ArcAnima/ComfyUI-Anima-Ref-Adapter) · [3D姿勢との併用例](https://github.com/quinteroac/ComfyUI-Anima-CharRef-LLLite)
