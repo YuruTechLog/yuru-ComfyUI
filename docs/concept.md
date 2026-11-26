@@ -116,3 +116,7 @@ PLaMo の訳文で配役や造語がずれたら、用語集を追加・修正�
 ```
 
 `--generate` を付ける場合は ComfyUI を起動する。キューが空のときにキャッシュ済みモデルの解放を要求し、Gemma のアンロードを確認してから生成する。出力 PNG には実行した英文とワークフローが入り、`yuru-anima-ja_` で始まる。
+
+## しおの あかりの LoRA 実験
+
+学習ツールは `C:\AI\LoRA\sd-scripts`、学習素材・実験設定・モデル・比較結果は `C:\AI\LoRA\shioakari` に置く。ComfyUI API で参照画像から候補を生成し、選別した画像で Anima-Base のキャラクター LoRA を学習する。比較には Base と Turbo v1.1 を使う。

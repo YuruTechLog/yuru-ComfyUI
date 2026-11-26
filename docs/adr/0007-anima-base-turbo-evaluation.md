@@ -20,3 +20,28 @@ Base は開発元が柔軟性と多様性を重視する版と説明している
 ## 結果
 
 [三面図・翻訳・学習素材の調査記録](../anima-2d-and-lora.md) に根拠と手順をまとめた。Base と Turbo の同条件比較、参照アダプターの導入、LoRA 学習は未実施。
+
+## 2026-11-25 しおの あかりの試験学習
+
+[Anima のモデルカード](https://huggingface.co/circlestone-labs/Anima#versions) と [sd-scripts の学習ガイド](https://github.com/kohya-ss/sd-scripts/blob/88ff6b5391e89822d0463df8769591273d0d28b1/docs/anima_train_network.md) に沿って Base v1.0 で学習し、同じ重みを Turbo v1.1 に読み込む。[キャラクター LoRA の公開比較](https://lilting.ch/en/articles/anima-turbo-aesthetic-v1-1-lora-compare) ではモデルごとの推奨設定で比較し、小物の色変化も確認されている。
+
+1. 基準は `C:\AI\LoRA\shioakari\reference\shioakari-front.png`。正面、横、後ろ、斜め、上半身、港の候補を [一括生成スクリプト](../../tools/shioakari_batch.py) で生成する。参照画像には [Anima Ref Adapter v2](https://huggingface.co/ElectronGirl/anima-ref-adapter) を使う。
+2. 画角、顔、前髪、三日月ピン、ケープ丈、靴と裾の境界を見て選別し、`train` に置く。キャプションは `shioakari keeper` と画ごとに変わる要素を記す。
+3. `C:\AI\LoRA\shioakari\train.ps1` で学習する。512 の解像度バケット、バッチ1、BF16、rank 16、alpha 8、学習率 5e-5、AdamW、勾配チェックポイント、18 ブロックの CPU 退避を使用する。内部の LLM アダプターを固定する。
+4. 同じ LoRA、英文、シード、576 × 768 で正面、横、後ろを比較する。Base は30ステップ・CFG 4、Turbo は10ステップ・CFG 1。以下のコマンドは ComfyUI の画面を開かずに実行できる。
+
+```powershell
+$python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
+& $python tools/shioakari_batch.py --seeds 731101 731102
+& $python tools/shioakari_batch.py --lora shioakari-anima-r16-v01.safetensors --seeds 731201 731202
+```
+
+### 2026-11-26 試験結果
+
+基準 PNG から参照アダプターで角度指定20枚を生成した。数値による細かな回転はほぼ反映されず、正面・横・背面付近に集中した。重複に加えて背面の手や髪飾りにも不整合があった。 `C:\AI\LoRA\shioakari\turn-20\sheet.png` に全結果を保存。
+
+基準1枚と候補4枚を選び、5枚・240ステップで試験学習した。実行環境は RTX 5060 Laptop 8GB、sd-scripts のコミット `88ff6b5391e89822d0463df8769591273d0d28b1`。LoRA は `C:\AI\LoRA\shioakari\models\shioakari-anima-r16-v01.safetensors`。学習時間は約4分43秒。素材は少なく、側面や背面の整合に問題が残るため試験扱い。
+
+同じ LoRA とシード 731201 で生成した6枚は `C:\AI\LoRA\shioakari\evaluation\20261126-222322\sheet.png`。Base の背面では留め具と前の衣装が残り、Turbo は背面指定でも正面を向いた。頭頂の欠けもあり、量産向けの安定性は未達。Base と Turbo は推奨ステップと CFG をそれぞれ使った。比較は1シードのみ。
+
+角度の数値が描画に反映されなかった原因は未確定。向きの単語と画像の対応や、画像生成モデルによる幾何的な解釈が影響した可能性がある。姿勢制御の候補として [Anima CharRef LLLite](https://github.com/quinteroac/ComfyUI-Anima-CharRef-LLLite) を取得した。参照画像と3D姿勢の併用を案内しているが、今回の環境での実行と精度は未検証。
