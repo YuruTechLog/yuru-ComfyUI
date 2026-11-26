@@ -120,3 +120,7 @@ PLaMo の訳文で配役や造語がずれたら、用語集を追加・修正�
 ## しおの あかりの LoRA 実験
 
 学習ツールは `C:\AI\LoRA\sd-scripts`、学習素材・実験設定・モデル・比較結果は `C:\AI\LoRA\shioakari` に置く。ComfyUI API で参照画像から候補を生成し、選別した画像で Anima-Base のキャラクター LoRA を学習する。比較には Base と Turbo v1.1 を使う。
+
+## 3D 姿勢を用いた参照実験
+
+互換性のある実験用 ComfyUI を `C:\AI\ComfyUI-pose-experiment` に置き、既存のモデル置き場を参照する。Anima Ref Adapter と Anima CharRef LLLite を使い、`C:\AI\LoRA\shioakari` にある3D姿勢画像と正面基準画像を ComfyUI API に渡す。実験用サーバーはポート8190で起動する。
