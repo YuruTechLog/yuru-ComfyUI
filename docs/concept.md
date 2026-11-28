@@ -1,3 +1,23 @@
+# キャラクター制作テンプレートの評価
+
+キャラクターの基準画像から素材の選別、レイヤー編集、試験 LoRA の評価までを再現できるテンプレートを検討する。しおの あかりは最初の評価例であり、特定キャラクターの完成だけを目的にしない。画像の採否や見えない部分の設定は人が判断する。
+
+最初に、正面画像１枚を顔・目・前髪などへ分解し、再合成の一致と重なりを確認する。See-through の導入・実行は `C:\AI` 配下の独立した実験環境で行う。実験結果と使用条件を記録し、既存の ComfyUI・Python 環境は変更しない。LoRA の学習は別の実験として扱う。
+
+### See-through の実験 API
+
+`C:\AI\SeeThrough\run-comfy.py` を ComfyUI 同梱 Python で起動すると、実験用の API が `127.0.0.1:8191` で待ち受ける。ComfyUI 本体と追加依存の保存先は実験用に分けるが、Python と PyTorch、ComfyUI 用依存の一部は既存環境から読み取る。起動前にモデルとスケジューラーの実験用ローカルコピーが必要。取得元や検証結果は [ADR-0008](adr/0008-character-layer-decomposition.md) を参照する。
+
+[API 用リクエスト](../workflows/see-through.api.json) は評価例として `C:\AI\SeeThrough\input\shioakari-front-733301.png` を参照する。別画像を使うときは入力フォルダーに置き、`prompt.1.inputs.image` を変更する。実行はローカル API への明示的な POST で行い、終了後は自分で起動した実験用サーバーを停止する。出力は `C:\AI\SeeThrough\output` に保存される。現行ノードは API 実行では透明 PNG と位置・順序を持つ JSON を出力し、PSD ファイルの生成は別途未確認。
+
+```powershell
+$python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
+& $python C:\AI\SeeThrough\run-comfy.py
+# 別の PowerShell から
+$body = Get-Content -LiteralPath .\workflows\see-through.api.json -Raw
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8191/prompt -ContentType 'application/json' -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+```
+
 # ローカル環境
 
 | 保存先 | 用途 |

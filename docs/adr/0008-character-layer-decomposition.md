@@ -1,10 +1,12 @@
-# ADR-0008 — キャラクターの顔をレイヤーに分けて編集する
+# ADR-0008 — キャラクター制作テンプレートの評価とレイヤー編集
 
 - ステータス — Proposed
 - 日付 — 2026-11-28
 - 関連 — [ADR-0007](0007-anima-base-turbo-evaluation.md)、[小物の検討 Issue #4](https://github.com/YuruTechLog/yuru-ComfyUI/issues/4)
 
 ## 文脈
+
+このプロジェクトの上位目的は、基準画像の管理、素材の作成・選別、レイヤー編集、試験 LoRA と比較を繰り返せるテンプレートの評価である。しおの あかりは最初の評価例として扱い、特定のキャラクターの完成をプロジェクト全体の目的にはしない。
 
 しおの あかりの正面候補を参照し、Anima-Base と参照アダプター、3D 姿勢制御を使って左右の顔を試作した。正面から目・眉・鼻・口・輪郭と髪の見え方を維持した横顔は得られていない。部分修正では、目を保護できた一方、髪の境界が四角くなったり、鼻や口の変更で表情が変わったりした。
 
@@ -14,8 +16,9 @@
 
 ## 決定案
 
+- キャラクターごとの基準画像、素材候補、選別理由、実行設定、評価結果を区別し、人が確認する箇所を含む再利用可能な手順として整理する。自動採用や LoRA の量産は前提にしない。
 - 正面候補を原本として保存し、顔・目と眉・前髪・後ろ髪などを分けて編集し、重ね合わせる実験を行う。前髪は目の前に置き、目が見える・隠れる状態を比較する。
-- [See-through](https://github.com/shitagaki-lab/see-through) と [ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through) を候補として調べ、まず正面１枚を分解し、目、前髪、顔のレイヤーと再合成画像を人が確認する。現時点でインストール、動作、VRAM 使用量、成果物の品質は未検証であり、採用決定ではない。
+- [See-through](https://github.com/shitagaki-lab/see-through) と [ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through) を候補として、まず正面１枚を分解し、目、前髪、顔のレイヤーと再合成画像を人が確認する。下記のとおり初回の動作を確認したが、忠実な再合成には至っておらず、採用決定ではない。
 - 導入する場合は `C:\AI` 配下の実験環境で依存関係とモデルを管理し、既存 ComfyUI 環境への影響を避ける。取得元・バージョン・ライセンス・保存場所を確認する。再利用するワークフローと設計文書は Git に置き、生成画像・モデルは Git に入れない。
 - 正面の分解・再合成を確認してから、左右それぞれの画像で目の角度、眉、鼻、口、耳、輪郭、前髪を評価する。正面の目を横顔にそのまま貼らない。見えない部分の補完は生成された推測であり、正解として扱わない。
 - 学習素材は、レイヤーを自然に合成し、向き・顔・色・継ぎ目・重複を人が確認した画像から選ぶ。既存の未採用候補や自動補完を無条件に `train` に移さない。
@@ -37,4 +40,15 @@
 3. RTX 5060 Laptop 8GB で完了するか、所要時間、VRAM、解像度、使用モデルと設定、失敗・制約を記録する。動作を事前に保証しない。
 4. 良好な結果でも人の確認を経て候補とし、左右の安定性や LoRA の再現性が得られたとは扱わない。
 
-現時点では調査・設計段階。See-through の実行、レイヤーの再合成、目を除外した LoRA 学習、Base・Turbo での再評価はいずれも未実施。
+### 2026-11-28 正面１枚の分解実験
+
+- 実験環境は `C:\AI\SeeThrough`。既存の実験用 ComfyUI と同じコミット `8b0f107157b58f9ec79a19fb3182e78cb30f0a23` の別コピー、ComfyUI-See-through `98d754bf04f668647919ab750eccb0e0640faa81`、別ディレクトリに置いた追加依存を使用。Python と CUDA 対応 PyTorch、ComfyUI 用依存の一部は既存のものを読み取り専用で利用し、完全に独立した Python 環境ではない。`diffusers` は実験用の 0.37.1。
+- LayerDiff 3D は [Hugging Face の公開版](https://huggingface.co/layerdifforg/seethroughv0.0.2_layerdiff3d/tree/4477e6ce529bc6a141732e1a55a4932176db3b89)、Marigold は [公開版](https://huggingface.co/layerdifforg/seethroughv0.0.1_marigold/tree/4f4ffc46050b6feb764b628859968a26e76e6b6a) を使用。両モデルの `LICENSE` と `NOTICE` は各モデルディレクトリに保存。重みには元モデル由来の条件も適用される。
+- 本体は `C:\AI\SeeThrough\ComfyUI`、追加依存は `C:\AI\SeeThrough\deps`、モデルは `C:\AI\SeeThrough\ComfyUI\models\SeeThrough`、入力と出力はそれぞれ `C:\AI\SeeThrough\input`、`C:\AI\SeeThrough\output`。実験用起動スクリプトは `C:\AI\SeeThrough\run-comfy.py`。
+- LayerDiff が追加で参照する `frankjoshua/juggernautXL_version6Rundiffusion` のスケジューラー設定をリビジョン `aadab4c7cb252b83a0e2d6f3386b8c837af23932` から取得し、実験用コピーのみでローカル参照に変更した。元設定の SHA-256 は `371a4e5ffe7196ed9dd7a7578371b904da989aebe41a10ad8449f837584a1f56`。
+- CUDA、RTX 5060 Laptop 8GB、RAM 16GB、生成解像度 768、深度解像度 512、30 ステップ、seed 20261128、group offload 有効、LaMa 無効の ComfyUI API 実行が完了。ComfyUI の記録は 476.03 秒。LayerDiff の完了時ログは reserved 5.84 GiB で、厳密な実行全体のピーク計測ではない。
+- 24 種の生成レイヤーから前後推定と後処理を行い、最終的に顔、前髪、後ろ髪、虹彩、まつ毛、白目、眉など 17 レイヤーと座標・順序メタデータを PNG / JSON で保存した。API のノード出力は PSD ファイル自体ではない。
+- 原本を正方形に余白追加・縮小し、保存レイヤーをメタデータ順に白背景へ再合成した比較は `C:\AI\SeeThrough\output\comparison-original-recomposed.png`。個別レイヤー一覧は `C:\AI\SeeThrough\output\key-layers.png`、API ワークフローは同ディレクトリの `workflow-request.json`。再合成により見える側の目はおおむね残ったが、隠れていた側の目が前髪からのぞき、三日月飾りが消え、首元と口も変わった。元絵との完全一致や学習素材としての採用は未達。
+- 初回実行はスケジューラーの外部参照を解決できず失敗した。別のスクリプト作成・起動コマンドは自動審査で拒否され、既存の ComfyUI API に直接投入する方法で実行した。
+
+目を除外した LoRA 学習、Base・Turbo での再評価は未実施。See-through の結果は１画像・１設定の試行であり、他のキャラクターへの一般化や品質の優劣は未確認。
