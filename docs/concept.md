@@ -4,6 +4,8 @@
 
 最初に、正面画像１枚を顔・目・前髪などへ分解し、再合成の差分と重なりを確認する。変化を一律に欠点とせず、表情・個性・絵としての完成度への効果を評価する。See-through の導入・実行は `C:\AI` 配下の独立した実験環境で行う。実験結果と使用条件を記録し、既存の ComfyUI・Python 環境は変更しない。LoRA の学習は別の実験として扱う。
 
+実行済みの操作と未検証の候補は [キャラクターテンプレート評価手順](character-template-evaluation.md) に分けて記録し、不要な操作を後から除きながら汎用手順へ整理する。
+
 ### See-through の実験 API
 
 `C:\AI\SeeThrough\run-comfy.py` を ComfyUI 同梱 Python で起動すると、実験用の API が `127.0.0.1:8191` で待ち受ける。ComfyUI 本体と追加依存の保存先は実験用に分けるが、Python と PyTorch、ComfyUI 用依存の一部は既存環境から読み取る。起動前にモデルとスケジューラーの実験用ローカルコピーが必要。取得元や検証結果は [ADR-0008](adr/0008-character-layer-decomposition.md) を参照する。
