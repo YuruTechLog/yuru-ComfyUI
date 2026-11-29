@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anima Prompt</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Anima Prompt</h1>
+      <p>日本語を翻訳し、確認した英文で画像を生成する。</p>
+    </header>
+    <div class="workspace">
+      <section aria-labelledby="source-heading">
+        <h2 id="source-heading">原文と用語集</h2>
+        <label for="source">日本語の原文</label>
+        <textarea id="source" rows="8" placeholder="雨の日、茶トラ猫が木の窓辺で青いカップの隣に座っている。"></textarea>
+        <label for="glossary">用語集 <span>任意</span></label>
+        <textarea id="glossary" rows="4" placeholder="茶トラ猫 => orange tabby cat" aria-describedby="glossary-hint"></textarea>
+        <p id="glossary-hint" class="hint">1行ずつ「原語 =&gt; 訳語」で入力。</p>
+        <button id="translate" type="button" class="primary">PLaMo で翻訳</button>
+      </section>
+      <section aria-labelledby="review-heading">
+        <h2 id="review-heading">英文を確認</h2>
+        <label for="english">画像に渡す英文</label>
+        <textarea id="english" rows="10" lang="en" placeholder="翻訳結果をここで確認・編集できます。"></textarea>
+        <p class="hint">配役や造語がずれたら、用語集を直して再翻訳。</p>
+        <button id="enhance" type="button" class="secondary">Gemma で補足</button>
+        <details class="prompt-kit">
+          <summary>2D の描写セット</summary>
+          <label for="background">背景</label>
+          <select id="background">
+            <option value="">指定しない</option>
+            <option value="A quiet seaside town, with tiled roofs and a clear horizon beyond the harbor.">海辺の町</option>
+            <option value="A warm wooden interior with a large window and a soft view outside.">窓のある木造の室内</option>
+            <option value="A plain, light studio backdrop with ample negative space.">無地の背景</option>
+          </select>
+          <label for="character-style">人物の描き方</label>
+          <select id="character-style">
+            <option value="">指定しない</option>
+            <option value="Use clean anime line art, controlled cel shading, and clear facial expressions for the characters.">セル画風</option>
+            <option value="Use softly painted anime characters, gentle color transitions, and clean facial features.">柔らかなイラスト風</option>
+            <option value="Show the character head to toe at eye level, with a readable silhouette and clear outfit details.">全身の設定画</option>
+          </select>
+          <label for="mood">雰囲気</label>
+          <select id="mood">
+            <option value="">指定しない</option>
+            <option value="Soft amber light, muted pastel colors, and a calm, cozy atmosphere.">穏やかで暖かい</option>
+            <option value="Cool blue shadows and warm amber highlights give the scene a quiet twilight atmosphere.">静かな夕暮れ</option>
+            <option value="Bright daylight, saturated colors, and lively diagonal movement give the scene playful energy.">明るく躍動的</option>
+          </select>
+          <label for="features">キャラクター固有の特徴（英語）</label>
+          <textarea id="features" rows="3"></textarea>
+          <div class="kit-actions">
+            <button id="concept" type="button" class="secondary">しおの あかりの特徴を入れる</button>
+            <button id="apply-kit" type="button" class="secondary">選んだ指定を英文に追加</button>
+          </div>
+        </details>
+        <div class="generate">
+          <div>
+            <label for="seed">シード</label>
+            <input id="seed" inputmode="numeric" value="5060" maxlength="20">
+          </div>
+          <button id="generate" type="button" class="primary">Anima-Turbo で生成</button>
+        </div>
+      </section>
+    </div>
+    <p id="status" role="status" aria-live="polite">日本語を入力すると翻訳できます。</p>
+    <p id="draft-status" class="hint" role="status" aria-live="polite">下書きを読み込み中…</p>
+    <section id="result" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading">生成結果</h2>
+      <img id="preview" alt="Anima-Turbo で生成した画像">
+      <p><a id="png">PNG を開く</a></p>
+      <p id="saved" class="hint"></p>
+    </section>
+  </main>
+</body>
+</html>
