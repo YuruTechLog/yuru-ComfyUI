@@ -39,3 +39,5 @@
 人物の検証は [#6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6)。小物の形・着脱は [#7](https://github.com/YuruTechLog/yuru-ComfyUI/issues/7)、衣装と姿勢・皺は [#8](https://github.com/YuruTechLog/yuru-ComfyUI/issues/8)、３Dによる角度基準の比較は [#5](https://github.com/YuruTechLog/yuru-ComfyUI/issues/5) で扱う。
 
 先行調査では、アニメの設定画、Live2D などの部品変形、視点間の顔の対応、３Dキャラクタ制作、学習素材の評価を調査先とする。公開手順の有無や一般的な採用率は、現在の実験記録では判断しない。
+
+2026-11-29 時点の実験の総括と、完了条件までのクリティカルパスの検討案は [実験の総括とクリティカルパスの検討](critical-path-review-20261129.md)（未採用の提案）。
