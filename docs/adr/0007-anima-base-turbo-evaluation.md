@@ -1,7 +1,8 @@
 # ADR-0007 — 顔の調整で Anima-Base と Turbo を比較する
 
-- ステータス — Proposed
+- ステータス — Accepted（ユーザーが Base で LoRA を学習する方針を確かめて指示）
 - 日付 — 2026-11-25
+- 決めた人 — ユーザー「自分の理解だと BaseでLoRAつくって、安定したら Turboで量産でOK?」（U044）、「Anima-Baseで学習。同じLoRAをTurbo v1.1にも載せて」（U046）。[発言番号](sources/chat-history-20261129.md)
 
 ## 文脈
 

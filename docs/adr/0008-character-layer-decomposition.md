@@ -2,6 +2,7 @@
 
 - ステータス — Proposed
 - 日付 — 2026-11-28
+- 決めた人 — 記録はユーザーの指示「試行錯誤の記録と気づき、これからの作業方針をADRに」（U080）、「ADRをその理解に合わせて訂正しておいて。」（U083）。方針の中心はユーザーの「現在の作業は LoRA を作るための　安定した部品生成　のための前準備」「最低でも、4枚の各向きの絵が必要」（U079）。固定部品の扱いは ADR-0010 が置き換えた。[発言番号](sources/chat-history-20261129.md)
 - 関連 — [ADR-0007](0007-anima-base-turbo-evaluation.md)、[小物の検討 Issue #4](https://github.com/YuruTechLog/yuru-ComfyUI/issues/4)
 
 ## 文脈

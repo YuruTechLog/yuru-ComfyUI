@@ -6,11 +6,11 @@
 | --- | --- | --- | --- |
 | [0001](adr/0001-local-ai-storage.md) | ローカル環境と Git の境界 | ComfyUI と追加アプリ・モデルは `C:\AI` 配下で管理し、設計文書と再利用するワークフローをプライベートリポジトリに記録する | Accepted |
 | [0002](adr/0002-first-image-model.md) | 初回のアニメ画像生成 | Counterfeit V3.0 の修正版 FP16 で 512 × 512 を1枚生成する | Proposed |
-| [0003](adr/0003-anima-models.md) | アニメ静止画の比較 | Anima-Turbo v1.1 と Aesthetic v1.1 を追加し、テキストエンコーダーと VAE を共有する | Proposed |
-| [0004](adr/0004-local-prompt-rewriting.md) | 日本語の画像指示の書き換え | Gemma 4 E4B を Ollama のローカル API で使う。翻訳と補足の役割分担は 0005 で決めた | Proposed |
+| [0003](adr/0003-anima-models.md) | アニメ静止画の比較 | Anima-Turbo v1.1 と Aesthetic v1.1 を追加し、テキストエンコーダーと VAE を共有する | Accepted |
+| [0004](adr/0004-local-prompt-rewriting.md) | 日本語の画像指示の書き換え | Gemma 4 E4B を Ollama のローカル API で使う。翻訳と補足の役割分担は 0005 で決めた | Accepted |
 | [0005](adr/0005-japanese-translation-and-image-prompts.md) | 日英翻訳と画像向けの補足 | 日英翻訳は PLaMo 3 Translate 2B Q4_K_M を使う。任意の用語集を渡し、必要に応じて Gemma 4 E4B で画像向けに補足する | Accepted |
 | [0006](adr/0006-anima-character-reference.md) | 2D の描写とキャラクター固有の特徴 | Web ページで背景・描き方・固有の特徴を英文へ追加し、確認してから生成する。最初のキャラクターは「しおの あかり」 | Proposed |
-| [0007](adr/0007-anima-base-turbo-evaluation.md) | Anima-Base と Turbo の役割 | Turbo を構図の試行、Base を設定画の比較と LoRA の学習ベースの候補にする | Proposed |
+| [0007](adr/0007-anima-base-turbo-evaluation.md) | Anima-Base と Turbo の役割 | Turbo を構図の試行、Base を設定画の比較と LoRA の学習ベースの候補にする | Accepted |
 | [0008](adr/0008-character-layer-decomposition.md) | キャラクター制作テンプレートとレイヤー編集 | 基準画像・候補・選別理由・設定・評価を分けて記録し、部品を分解・固定・合成して4方向の基準画像を揃える | Proposed |
 | [0009](adr/0009-adr-collection-rules.md) | ADR の拾い漏れを防ぐ運用 | ADR にするきっかけ、実験記録との分離、決定の出どころ、拾い漏れの点検、一覧の機械チェックを決める | Proposed |
 | [0010](adr/0010-fixed-parts-as-guideline.md) | 固定部品の扱い | 固定部品はガイドラインとし、部品ごとに描き変えの幅を決めて ComfyUI で清書する（Collage Diffusion の考え方）。その実務テンプレートを検証する | Accepted |
