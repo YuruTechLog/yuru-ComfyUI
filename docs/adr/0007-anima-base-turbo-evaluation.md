@@ -50,7 +50,7 @@ $python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
 
 [Anima CharRef LLLite](https://github.com/quinteroac/ComfyUI-Anima-CharRef-LLLite) の `cce21bbfb804aacaa1a374e4c6f0ea52bc3bddbe` と Anima Ref Adapter v2、[toyxyz の3D姿勢モデル](https://huggingface.co/toyxyz/Anima_ControlNet-LLLite) `anima_3dpose_6200.safetensors` を使用。既存の ComfyUI には LLLite がないため、コミット `8b0f107157b58f9ec79a19fb3182e78cb30f0a23` の実験用 ComfyUI を別ディレクトリに導入した。CUDA、VRAM 8GB、Anima-Base v1.0、576×768、30ステップ、CFG 4、シード 731601。
 
-[CC0 人体メッシュ](https://github.com/UMRAM-Bilkent/supine-human-model/tree/728f23ab5eb9d6cb2c8fb39acb3440bd81db0d3e) `human_posed.glb` を固定姿勢のまま水平に18度ずつ回し、黒背景の20枚を制御画像に使った。正面基準 PNG を全画像で参照。最初は共通プロンプト、制御強度1.0で20枚生成。顔・ケープは多くが正面に残り、目の形も変動した。番号05が概ね正面、15が背面の姿勢入力で、番号は0から始まる。制御画像は `C:\AI\ComfyUI_windows_portable\ComfyUI\input\shioakari-pose20`、生成一覧は `C:\AI\LoRA\shioakari\pose20-experiment\sheet.png`。
+[CC0 人体メッシュ](https://github.com/UMRAM-Bilkent/supine-human-model/tree/728f23ab5eb9d6cb2c8fb39acb3440bd81db0d3e) `human_posed.glb` を固定姿勢のまま水平に18度ずつ回し、黒背景の20枚を制御画像に使った。正面基準 PNG を全画像で参照。最初は共通プロンプト、制御強度1.0で20枚生成。顔・ケープは多くが正面に残り、目の形も変動した。姿勢入力を見直した結果、番号15が正面、05が背面だった。過去のバッチでは番号と英文で指定した一部の向きが一致していなかった。制御画像は `C:\AI\ComfyUI_windows_portable\ComfyUI\input\shioakari-pose20`、生成一覧は `C:\AI\LoRA\shioakari\pose20-experiment\sheet.png`。
 
 補足比較として、横顔・背面を英文に明記し、制御強度を1.5に変更した5枚を別バッチで生成。横顔2枚と背面1枚が得られたが、背面に基準にない金色の留め具が現れた。横顔2枚を `C:\AI\LoRA\shioakari\pose20-selected` に修正前提の候補として保存。ピンやケープ丈、顔立ちに差があり、学習用 `train` には追加していない。補足比較は `C:\AI\LoRA\shioakari\pose20-views\sheet.png`。生成時のAPIワークフローとスクリプトは各実験フォルダーと `C:\AI\LoRA\shioakari` に保存。
 
