@@ -1,6 +1,6 @@
 # yuru-ComfyUI
 
-Windows の ComfyUI で静止画生成を試す個人用リポジトリ。
+2D キャラクターを人が同定できる形で、再現できる手順として生成する方法の研究リポジトリ。Windows の ComfyUI をローカルで使う。決まりは [AGENTS.md](AGENTS.md)。
 
 - [ローカル環境と起動手順](docs/concept.md)
 - [決定の一覧](docs/decisions.md)
