@@ -32,6 +32,8 @@
 | [0026](adr/0026-issue-first-workflow.md) | 作業は Issue のチェックリストで進め、変更は作業より先に Issue に書く | 検証作業は Issue にし、Step ごとのチェックリストで進める。Step は細かい確認点に分ける。 | Accepted |
 | [0027](adr/0027-comfyui-via-api.md) | ComfyUI は細かい調整を除き、画面を開かず API で使う | ComfyUI は、細かい調整を詰めるとき以外は画面を開かず、ローカルの API で実行する。 | Accepted |
 
+| [0030](adr/0030-fix-structure-before-harmonizing.md) | 構造を先に揃え自然な清書を後段で検証する | 大枠と配置を保って部品を順に揃え、人間らしい構成ができた段階で清書を試す | Accepted |
+
 ## 起票待ち
 
 | [0028](adr/0028-multiview-lora-template-goal.md) | 正面画像から複数視点の LoRA を作る手順 | 複数候補を人が確認・選択して素材を整え、複数視点向け LoRA を作成・評価できる手順を目指す | Accepted |
