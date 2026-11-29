@@ -44,6 +44,14 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8191/prompt -ContentType 'a
 
 ## 起動
 
+### ComfyUI 更新の検証
+
+2026-11-30、`C:\AI\ComfyUI-current-check` に公式 Git タグ v0.46.4（`4fcb66254e833ef1f22a81f8bcdd033b57579618`）を分離した。GitHub の latest release は v0.46.0 で、v0.46.4 は確認時の最新タグであり latest release とは区別する。追加依存は `C:\AI\ComfyUI-current-deps` に置き、既存のポータブル版 Python・モデルと実験用依存の一部を参照する。
+
+`C:\AI\ComfyUI-current-run.py` で API を `127.0.0.1:8192` に起動し、Ctrl+C で停止する。既存の Anima CharRef LLLite と Anima Ref Adapter は既存フォルダーへの接続で読み込む。2026-11-30、保存済み Anima-Base＋LLLite の１ワークフローを API 実行し、既存実験用環境での出力と全画素一致した。両カスタムノードは読み込みを確認したが、それぞれの生成ワークフローの動作は未検証。結果は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6) に記録する。
+
+古いポータブル版は現在も Python・モデル・入力などの共用元であり削除しない。必要な資産と参照を分離し、既存の各起動手段を検証してから削除の可否を判断する。従来の実験環境へ戻す場合は、元の `C:\AI\InpaintStudy\run-comfy-snapshot.py` を使う。旧環境は保持し、新版への移行は検証済み範囲から進める。
+
 PowerShell で以下を実行し、ComfyUI の起動後にブラウザーで <http://127.0.0.1:8188> を開く。停止するときは起動したコンソールで Ctrl+C を押す。
 
 ```powershell
