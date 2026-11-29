@@ -3,7 +3,7 @@
 - ステータス — Accepted（2026-11-29、ユーザーの会話での指示）
 - 日付 — 2026-11-29
 - 決めた人 — ユーザー
-- 関連 — [ADR-0011](0011-character-identity-research.md)、[ADR-0013](0013-defer-lora-training.md)、Issue #6
+- 関連 — [ADR-0011](0011-research-goal-identity.md)、[ADR-0013](0013-defer-lora-training.md)、Issue #6
 
 ## 文脈
 

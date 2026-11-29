@@ -31,13 +31,12 @@
 | [0025](adr/0025-comfyui-only-generation.md) | 画像は ComfyUI で作り、それ以外で生成した画像は比較とチェックにだけ使う | 研究の成果物になる画像は、ローカルの ComfyUI で作る。 | Accepted |
 | [0026](adr/0026-issue-first-workflow.md) | 作業は Issue のチェックリストで進め、変更は作業より先に Issue に書く | 検証作業は Issue にし、Step ごとのチェックリストで進める。Step は細かい確認点に分ける。 | Accepted |
 | [0027](adr/0027-comfyui-via-api.md) | ComfyUI は細かい調整を除き、画面を開かず API で使う | ComfyUI は、細かい調整を詰めるとき以外は画面を開かず、ローカルの API で実行する。 | Accepted |
-
-| [0030](adr/0030-fix-structure-before-harmonizing.md) | 構造を先に揃え自然な清書を後段で検証する | 大枠と配置を保って部品を順に揃え、人間らしい構成ができた段階で清書を試す | Accepted |
-
-## 起票待ち
-
 | [0028](adr/0028-multiview-lora-template-goal.md) | 正面画像から複数視点の LoRA を作る手順 | 複数候補を人が確認・選択して素材を整え、複数視点向け LoRA を作成・評価できる手順を目指す | Accepted |
 | [0029](adr/0029-head-construction-order.md) | 頭部の大枠から段階的に顔を組み立てる | 正面のガイドを基に角度別の頭部の外枠を先に確認し、顔の部品を段階的に配置する | Accepted |
+| [0030](adr/0030-fix-structure-before-harmonizing.md) | 構造を先に揃え自然な清書を後段で検証する | 大枠と配置を保って部品を順に揃え、人間らしい構成ができた段階で清書を試す | Accepted |
+| [0031](adr/0031-line-extraction-for-parts.md) | 線抽出を顔部品の切り出し補助に使う案 | 線画やエッジを抽出し、部品の候補を選ぶ補助情報として検証する | Proposed |
+
+## 起票待ち
 
 会話・Issue・実験記録で決まった、または前提として使われているが、独立した ADR が無いもの。起票したら行を消し、上の表に移す。**ユーザーの判断として確かめていないものは「要確認」と書く。** 会話の原文と発言番号は [会話履歴から拾った決定の材料](adr/sources/chat-history-20261129.md) にある。
 
@@ -45,4 +44,5 @@
 
 | # | 決定の候補 | ユーザー原文（抜粋） | 出典 | 状態 |
 | --- | --- | --- | --- | --- |
+| 18 | 正面参照のみ、頭部ガイドのみ、併用の順で右45度を比較する。中間生成物は効果を評価して使う | 「中間生成物を挟んでも　いいと思うのよ、　精度が上がるなら」「正面参照だけ・頭部ガイドだけ・両方の3条件を、既存のローカルComfyUIで同じ2シードずつ回して並べて」 | 2026-11-29 会話、[Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6#issuecomment-7251090658)、[敵対レビュー](character-head-guide-hypothesis-review.md) | 比較順を確認済み。中間生成物の効果と共通頭部LoRAの追加価値は要検証 |
 
