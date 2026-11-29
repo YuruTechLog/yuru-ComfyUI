@@ -36,6 +36,7 @@
 | [0030](adr/0030-fix-structure-before-harmonizing.md) | 構造を先に揃え自然な清書を後段で検証する | 大枠と配置を保って部品を順に揃え、人間らしい構成ができた段階で清書を試す | Accepted |
 | [0031](adr/0031-line-extraction-for-parts.md) | 線抽出を顔部品の切り出し補助に使う案 | 線画やエッジを抽出し、部品の候補を選ぶ補助情報として検証する | Proposed |
 | [0032](adr/0032-layered-replacement-boundaries.md) | 表情変更の前に保存範囲と置換範囲を分ける案 | 表情変更前に元画像の保存範囲と新部品の置換範囲を明示して確認する案 | Proposed |
+| [0033](adr/0033-expression-input-branches.md) | 表情変更の準備を入力素材で分ける案 | 一枚絵では必要に応じ目なしの下地を作り、利用可能な目のない顔部品があれば目の消去を省く案 | Proposed |
 
 ## 起票待ち
 
