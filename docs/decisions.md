@@ -38,6 +38,7 @@
 | [0032](adr/0032-layered-replacement-boundaries.md) | 表情変更の前に保存範囲と置換範囲を分ける案 | 表情変更前に元画像の保存範囲と新部品の置換範囲を明示して確認する案 | Proposed |
 | [0033](adr/0033-expression-input-branches.md) | 表情変更の準備を入力素材で分ける案 | 一枚絵では必要に応じ目なしの下地を作り、利用可能な目のない顔部品があれば目の消去を省く案 | Proposed |
 | [0034](adr/0034-consolidate-comfyui-runtime.md) | ComfyUI の実行環境と資産を集約する | Python・モデルと現行参照を実験環境へ移し、検証後に不要な旧ポータブル版を削除する | Accepted |
+| [0035](adr/0035-separate-appearance-and-angle.md) | キャラクターの特徴と向きの参照を分ける案 | 正面参照と角度ガイドの役割を定め、同時適用と中間画像を残す段階方式を比較する | Proposed |
 
 ## 起票待ち
 
