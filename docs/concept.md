@@ -48,13 +48,13 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8191/prompt -ContentType 'a
 
 ### ComfyUI 更新の検証
 
-2026-11-30 の環境集約では Python・モデル・入出力を `C:\AI\ComfyUI-current-check` 側に複製し、主要な起動・生成経路の参照を移した。モデル・入力・出力の計294ファイルは SHA-256 一致、Anima の保存済みワークフロー、メニューからの PNG 保存、See-through の分解・再合成を確認した。旧ポータブル版の退避はアクセス権エラーで一部移動後に停止し、旧位置へコピー復旧した。退避先も残っており、旧版の削除と退避した状態での最終確認は未完了。[実験記録](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6)を参照。
+2026-11-30 の環境集約では Python・モデル・入出力を `C:\AI\ComfyUI-current-check` 側に複製し、主要な起動・生成経路の参照を移した。モデル・入力・出力の計294ファイルは SHA-256 一致、Anima の保存済みワークフロー、メニューからの PNG 保存、See-through の分解・再合成を確認した。旧ポータブル版の退避はアクセス権エラーで途中停止したが、その後ユーザーが旧版と途中退避先を削除した。削除後の確認範囲と結果は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6) に記録する。
 
 2026-11-30、`C:\AI\ComfyUI-current-check` に公式 Git タグ v0.46.4（`4fcb66254e833ef1f22a81f8bcdd033b57579618`）を分離した。GitHub の latest release は v0.46.0 で、v0.46.4 は確認時の最新タグであり latest release とは区別する。追加依存は `C:\AI\ComfyUI-current-deps` に置き、Python とモデルは実験環境にコピーする。追加依存の一部は `C:\AI\LoRA\comfy-pose-deps` を参照する。
 
 `C:\AI\ComfyUI-current-run.py` で API を `127.0.0.1:8192` に起動し、Ctrl+C で停止する。既存の Anima CharRef LLLite と Anima Ref Adapter は既存フォルダーへの接続で読み込む。2026-11-30、保存済み Anima-Base＋LLLite の１ワークフローを API 実行し、既存実験用環境での出力と全画素一致した。両カスタムノードは読み込みを確認したが、それぞれの生成ワークフローの動作は未検証。結果は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6) に記録する。
 
-旧ポータブル版の削除は、必要資産の保全と現行の起動・実行経路を確認してから行う。過去の実験スクリプトは再利用時に参照先を直す（[ADR-0034](adr/0034-consolidate-comfyui-runtime.md)）。
+旧ポータブル版のパスは存在しない。過去の実験スクリプトは再利用時に参照先を直す（[ADR-0034](adr/0034-consolidate-comfyui-runtime.md)）。
 
 PowerShell で以下を実行し、ComfyUI の起動後にブラウザーで <http://127.0.0.1:8188> を開く。停止するときは起動したコンソールで Ctrl+C を押す。
 
