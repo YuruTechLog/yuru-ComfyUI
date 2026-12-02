@@ -8,6 +8,8 @@
 
 線抽出と部品合成の検証では、入力画像・線画・手描き領域マスクを外部ファイルとして渡す。再利用するスクリプトはリポジトリの `tools` に置き、入力、モデル、生成画像、マスクと測定結果は `C:\AI` 配下で管理する。[実行手順](parts-experiment.md)に部品の候補と背景の作り方、画素差分の意味を示し、見た目の採否は人が決める。
 
+表情を変更した後に残る塗りや境界の補修について、[局所フィルターの試行手順](smile-skin-cleanup.md)をまとめる。保護する目・口と補修領域は画像ごとに確認し、同定や仕上がりは人が判定する。
+
 画像・モデルのよく使う拡張子を `.gitignore` に追加し、コミット前にステージ済みの画像・モデルと 10 MiB 超のファイルを検出する。ローカルフックの設定と制約は [Git 管理の安全策](git-asset-guard.md) に記載する。
 
 部品構成は、個別に位置・形・表示順を変える必要がある箇所だけを分ける。共通化可能な特徴と、向き・前後関係によって作り分ける画像を区別し、重なりは方向ごとに確認する。左右反転による共有は候補であり、完成した互換性として扱わない。
@@ -23,7 +25,7 @@
 [API 用リクエスト](../workflows/see-through.api.json) は評価例として `C:\AI\SeeThrough\input\shioakari-front-733301.png` を参照する。別画像を使うときは入力フォルダーに置き、`prompt.1.inputs.image` を変更する。実行はローカル API への明示的な POST で行い、終了後は自分で起動した実験用サーバーを停止する。出力は `C:\AI\SeeThrough\output` に保存される。現行ノードは API 実行では透明 PNG と位置・順序を持つ JSON を出力し、PSD ファイルの生成は別途未確認。
 
 ```powershell
-$python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
+$python = 'C:\AI\ComfyUI-current-check\python_embeded\python.exe'
 & $python C:\AI\SeeThrough\run-comfy.py
 # 別の PowerShell から
 $body = Get-Content -LiteralPath .\workflows\see-through.api.json -Raw
@@ -34,19 +36,31 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8191/prompt -ContentType 'a
 
 | 保存先 | 用途 |
 | --- | --- |
-| `C:\AI\ComfyUI_windows_portable` | 既存の Windows Portable 版 ComfyUI と同梱 Python |
-| `C:\AI\ComfyUI_windows_portable\ComfyUI\models` | 画像生成モデル。種類に応じて配下のフォルダーに置く |
-| 同じ `ComfyUI` 配下の `input` と `output` | 入力素材と生成画像 |
+| `C:\AI\ComfyUI-current-check` | 実験用 ComfyUI とコピーした Python |
+| `C:\AI\ComfyUI-current-check\models` | 画像生成モデル |
+| `C:\AI\ComfyUI-current-check\input` | 現行 API の入力素材 |
+| `C:\AI\ComfyUI-current-check\output` | 旧環境から保全した生成画像 |
+| `C:\AI\ComfyUI-current-output` | 現行 API の生成画像 |
 | `C:\AI` 配下のアプリ別ディレクトリ | 必要になった追加アプリと、そのアプリが使う LLM の保存先 |
 | このリポジトリ | ADR、手順、再利用するワークフロー JSON |
 
 ## 起動
 
+### ComfyUI 更新の検証
+
+2026-11-30 の環境集約では Python・モデル・入出力を `C:\AI\ComfyUI-current-check` 側に複製し、主要な起動・生成経路の参照を移した。モデル・入力・出力の計294ファイルは SHA-256 一致、Anima の保存済みワークフロー、メニューからの PNG 保存、See-through の分解・再合成を確認した。旧ポータブル版の退避はアクセス権エラーで途中停止したが、その後ユーザーが旧版と途中退避先を削除した。削除後の確認範囲と結果は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6) に記録する。
+
+2026-11-30、`C:\AI\ComfyUI-current-check` に公式 Git タグ v0.46.4（`4fcb66254e833ef1f22a81f8bcdd033b57579618`）を分離した。GitHub の latest release は v0.46.0 で、v0.46.4 は確認時の最新タグであり latest release とは区別する。追加依存は `C:\AI\ComfyUI-current-deps` に置き、Python とモデルは実験環境にコピーする。追加依存の一部は `C:\AI\LoRA\comfy-pose-deps` を参照する。
+
+`C:\AI\ComfyUI-current-run.py` で API を `127.0.0.1:8192` に起動し、Ctrl+C で停止する。既存の Anima CharRef LLLite と Anima Ref Adapter は既存フォルダーへの接続で読み込む。2026-11-30、保存済み Anima-Base＋LLLite の１ワークフローを API 実行し、既存実験用環境での出力と全画素一致した。両カスタムノードは読み込みを確認したが、それぞれの生成ワークフローの動作は未検証。結果は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6) に記録する。
+
+旧ポータブル版のパスは存在しない。過去の実験スクリプトは再利用時に参照先を直す（[ADR-0034](adr/0034-consolidate-comfyui-runtime.md)）。
+
 PowerShell で以下を実行し、ComfyUI の起動後にブラウザーで <http://127.0.0.1:8188> を開く。停止するときは起動したコンソールで Ctrl+C を押す。
 
 ```powershell
-Set-Location -LiteralPath C:\AI\ComfyUI_windows_portable
-.\run_nvidia_gpu.bat
+$env:YURU_COMFY_PORT = '8188'
+C:\AI\ComfyUI-current.cmd
 ```
 
 静止画生成には、使うワークフローに対応する画像生成モデルが必要。単一ファイルのチェックポイントを読み込むワークフローでは、そのモデルを `ComfyUI\models\checkpoints` に配置し、画面で選ぶ。
@@ -65,7 +79,7 @@ $body = @{ prompt = $workflow } | ConvertTo-Json -Depth 20
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'application/json' -Body $body
 ```
 
-出力先は `C:\AI\ComfyUI_windows_portable\ComfyUI\output`。ファイル名は `yuru-anime-first_` で始まる。
+出力先は `C:\AI\ComfyUI-current-output`。ファイル名は `yuru-anime-first_` で始まる。
 
 ## Anima v1.1
 
@@ -125,7 +139,7 @@ C:\AI\Ollama\ollama.exe pull gemma4:e4b
 リポジトリ直下で実行する。用語集を指定しない場合は原文のみで翻訳する。
 
 ```powershell
-$python = 'C:\AI\ComfyUI_windows_portable\python_embeded\python.exe'
+$python = 'C:\AI\ComfyUI-current-check\python_embeded\python.exe'
 & $python .\tools\anima_prompt.py C:\AI\prompt.txt --mode translate
 & $python .\tools\anima_prompt.py C:\AI\prompt.txt --mode translate --glossary C:\AI\glossary.txt
 ```
