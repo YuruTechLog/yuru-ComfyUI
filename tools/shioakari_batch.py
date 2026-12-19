@@ -93,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, default=Path(r"C:\AI\LoRA\shioakari"))
     parser.add_argument("--comfy-output", type=Path,
-                        default=Path(r"C:\AI\ComfyUI_windows_portable\ComfyUI\output"))
+                        default=Path(r"C:\AI\ComfyUI-current-output"))
     parser.add_argument("--lora")
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
     parser.add_argument("--views", nargs="+", choices=[*VIEWS, *EXTRA_VIEWS])
