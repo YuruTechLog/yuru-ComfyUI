@@ -39,6 +39,9 @@
 | [0033](adr/0033-expression-input-branches.md) | 表情変更の準備を入力素材で分ける案 | 一枚絵では必要に応じ目なしの下地を作り、利用可能な目のない顔部品があれば目の消去を省く案 | Proposed |
 | [0034](adr/0034-consolidate-comfyui-runtime.md) | ComfyUI の実行環境と資産を集約する | Python・モデルと現行参照を実験環境へ移し、検証後に不要な旧ポータブル版を削除する | Accepted |
 | [0035](adr/0035-separate-appearance-and-angle.md) | キャラクターの特徴と向きの参照を分ける案 | 正面参照と角度ガイドの役割を定め、同時適用と中間画像を残す段階方式を比較する | Proposed |
+| [0036](adr/0036-pause-comic-return-to-character-lora.md) | 漫画制作を保留し固定キャラの LoRA 素材づくりに戻る | 漫画は一旦置き、同一キャラクターを安定して出力するための素材づくりに焦点を戻す | Accepted |
+| [0037](adr/0037-flux-akari-material-candidates.md) | あかりの素材候補生成を FLUX で進める | 正面参照から複数視点の候補をローカル FLUX で生成・比較し、採否は人が決める | Accepted |
+| [0038](adr/0038-view-specific-feature-prompt-comparison.md) | 向きに応じた顔の指示の比較 | 向きに応じた部位の指示を、同じ入力・シードの対照と比較して検証する案 | Proposed |
 
 ## 起票待ち
 
@@ -56,4 +59,5 @@
 | 23 | モデルと実験画像は C:\AI に置き、再利用するコード・文書を Git 管理する。大容量ファイルの誤コミットを防ぐ | 「モデルと実験画像は今までどおり C:\AI に置いて、再利用するコードとドキュメントだけ Git 管理でいこう。間違って大きなファイルをコミットしないようにできる？」 | 2026-11-29 会話、[Git 管理の安全策](git-asset-guard.md) | ユーザー指示済み。既存の起票待ち #19 と置き場所の重複は ADR 整理時に統合する |
 | 24 | あかりの今回の正面画像について笑顔化の完成度を了承し、別キャラで手順を試す | 「この完成度なら、正面絵の笑顔化　できたでいいと思う」「この手順が他のキャラにも使えるか、既存の別キャラの正面画像でも目を閉じた笑顔を作って試してみよう。」 | 2026-11-29 会話、[笑顔の補修手順](smile-skin-cleanup.md) | 今回のあかりの正面の評価。汎用性や別画像の完成を承認したものではない。ADR 起票待ち |
 | 25 | LaMa・MAT をローカルの隔離実験環境で試し、同じ３マスクの Telea と比較する | 「じゃあ LaMa と MAT も C:\AI に用意して、同じ３種類のマスクでそれぞれ試そう。」 | 2026-11-29 会話、[Issue #6 の比較](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6#issuecomment-7257576202) | 比較を実行。継続採用・品質・汎用性は未決定。環境とモデルの記録を ADR 起票待ち |
+| 26 | AnimaYume・FLUX.2 klein 4B・Qwen-Image-Edit-2511 をローカルで試す | 「とりあえず、SSDあいてるから　３つとも遊んでみよう」 | 2026-12-05 会話、[Issue #6 の実行記録](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6#issuecomment-7434879162) | ３モデル各１枚を実行。量子化版・GGUF ノードの導入を含む。恒久採用は未決定。環境とモデルの記録を ADR 起票待ち |
 

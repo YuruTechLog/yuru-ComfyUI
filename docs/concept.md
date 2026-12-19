@@ -48,6 +48,8 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8191/prompt -ContentType 'a
 
 ### ComfyUI 更新の検証
 
+2026-12-05、実験用 `C:\AI\ComfyUI-current-check` を公式タグ v0.47.3（`e99239bf30d448c613b640a05e352dfe41d3834f`）に更新した。起動スクリプトは新しい依存 `C:\AI\ComfyUI-v047-deps` を優先する。既存の Anima 補修ワークフローは旧出力と全画素一致し、参照とガイドを使うワークフローも分離環境で PNG 保存を確認した。See-through の更新後の再実行は未確認。詳細と改善計画は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6#issuecomment-7434166879)。
+
 2026-11-30 の環境集約では Python・モデル・入出力を `C:\AI\ComfyUI-current-check` 側に複製し、主要な起動・生成経路の参照を移した。モデル・入力・出力の計294ファイルは SHA-256 一致、Anima の保存済みワークフロー、メニューからの PNG 保存、See-through の分解・再合成を確認した。旧ポータブル版の退避はアクセス権エラーで途中停止したが、その後ユーザーが旧版と途中退避先を削除した。削除後の確認範囲と結果は [Issue #6](https://github.com/YuruTechLog/yuru-ComfyUI/issues/6) に記録する。
 
 2026-11-30、`C:\AI\ComfyUI-current-check` に公式 Git タグ v0.46.4（`4fcb66254e833ef1f22a81f8bcdd033b57579618`）を分離した。GitHub の latest release は v0.46.0 で、v0.46.4 は確認時の最新タグであり latest release とは区別する。追加依存は `C:\AI\ComfyUI-current-deps` に置き、Python とモデルは実験環境にコピーする。追加依存の一部は `C:\AI\LoRA\comfy-pose-deps` を参照する。
