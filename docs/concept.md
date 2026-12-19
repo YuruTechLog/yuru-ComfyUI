@@ -172,3 +172,7 @@ PLaMo の訳文で配役や造語がずれたら、用語集を追加・修正�
 ## 3D 姿勢を用いた参照実験
 
 互換性のある実験用 ComfyUI を `C:\AI\ComfyUI-pose-experiment` に置き、既存のモデル置き場を参照する。Anima Ref Adapter と Anima CharRef LLLite を使い、`C:\AI\LoRA\shioakari` にある3D姿勢画像と正面基準画像を ComfyUI API に渡す。実験用サーバーはポート8190で起動する。
+
+## 研究外の素材: れきマンガの og:image 背景
+
+研究とは別に、同じユーザーの別サイト「れきマンガ」の og:image 向けに、ローカル ComfyUI の FLUX.2 [klein] 4B（Apache-2.0）で背景候補を作成した。後続の判断でこの８枚は採用せず、実験記録として残す。ワークフローは [flux2-klein-4b-t2i.api.json](../workflows/flux2-klein-4b-t2i.api.json)、生成画像と実行スクリプトは `C:\AI\rekimanga-ogimage-20261211`、経緯は [れきマンガ og:image 背景の候補](rekimanga-ogimage-background.md)。
