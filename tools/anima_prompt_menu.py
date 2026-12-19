@@ -14,8 +14,8 @@ import anima_prompt as pipeline
 AI = Path(r"C:\AI")
 WORK = AI / "AnimaPrompt"
 OLLAMA_DIR = AI / "Ollama"
-PORTABLE = AI / "ComfyUI_windows_portable"
-OUTPUT = PORTABLE / "ComfyUI" / "output"
+COMFY = AI / "ComfyUI-current-check"
+OUTPUT = AI / "ComfyUI-current-output"
 SOURCE = WORK / "original.txt"
 GLOSSARY = WORK / "glossary.txt"
 TRANSLATED = WORK / "translated.txt"
@@ -74,9 +74,8 @@ def ensure_ollama(model, children):
 def ensure_comfy(children):
     start_server(
         pipeline.COMFY, "/system_stats",
-        [PORTABLE / "python_embeded" / "python.exe", "-s", r"ComfyUI\main.py",
-         "--windows-standalone-build", "--listen", "127.0.0.1", "--port", "8188"],
-        PORTABLE, "comfyui.log", children,
+        [COMFY / "python_embeded" / "python.exe", str(AI / "ComfyUI-current-run.py")],
+        COMFY, "comfyui.log", children, os.environ | {"YURU_COMFY_PORT": "8188"},
     )
 
 
