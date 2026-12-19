@@ -175,4 +175,4 @@ PLaMo の訳文で配役や造語がずれたら、用語集を追加・修正�
 
 ## 研究外の素材: れきマンガの og:image 背景
 
-研究とは別に、同じユーザーの別サイト「れきマンガ」の og:image に使う背景の絵の候補を、ローカル ComfyUI の FLUX.2 [klein] 4B（Apache-2.0）で作る。文字・ロゴは画像生成で描かせず、あちらのリポジトリのスクリプトで重ねる。商用サイトに載りうるため、非商用ライセンスのモデル（FLUX.2 klein 9B、FLUX.1 [dev]、Anima 系）は使わない。ワークフローは [flux2-klein-4b-t2i.api.json](../workflows/flux2-klein-4b-t2i.api.json)、生成画像と実行スクリプトは `C:\AI\rekimanga-ogimage-20261211`、記録は [れきマンガ og:image 背景の候補](rekimanga-ogimage-background.md)。候補の採否はユーザーが決める。
+研究とは別に、同じユーザーの別サイト「れきマンガ」の og:image 向けに、ローカル ComfyUI の FLUX.2 [klein] 4B（Apache-2.0）で背景候補を作成した。後続の判断でこの８枚は採用せず、実験記録として残す。ワークフローは [flux2-klein-4b-t2i.api.json](../workflows/flux2-klein-4b-t2i.api.json)、生成画像と実行スクリプトは `C:\AI\rekimanga-ogimage-20261211`、経緯は [れきマンガ og:image 背景の候補](rekimanga-ogimage-background.md)。
