@@ -105,7 +105,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8188/prompt -ContentType 'a
 
 日本語の観察メモをローカル Ollama の Gemma 4（既定 E4B、比較用 12B）で頭と体に分けて英文化する。明示した場合だけ正面 PNG もローカル Gemma に渡す。方向・本人左右・参照画像の役割は [専用 CLI](../tools/flux_views.py) で指定し、[FLUX.2 klein 4B のワークフロー](../workflows/flux2-klein-4b-t2i.api.json) に参照経路を追加した API 用 JSON を書き出す。比較用の 9B は GGUF 版を選択できる。確認後に使えるよう、生成キューへの投入とは分ける。
 
-頭と体を各 4 方向作る工程と、頭身を確認する全身 3 方向の工程を分ける。[手順と確認事項](flux-local-views.md) を参照。既存の Anima 用翻訳・生成経路はそのまま使える。
+頭と体を各 4 方向作る工程と、頭身を確認する全身 3 方向の工程を分ける。準備時に静止 PNG の読み込みと対応表のキーを検査し、同じファイル内容を複数方向に割り当てた部位は 3D 用の 4 方向が揃った扱いにしない。[手順と確認事項](flux-local-views.md) を参照。既存の Anima 用翻訳・生成経路はそのまま使える。
 
 ### 立体化への受け渡し（実験）
 
@@ -116,6 +116,8 @@ Blender 公式の人型と Rigify を使う実験では、基準絵の頭身に�
 ### 顔の観察と文章の校正（実験）
 
 [手順の見直し](akari-workflow-review-20261227.md) から [頭部の三面比較](akari-head-three-20261227.md)、[参照の重み](akari-head-weight-20261227.md)、[部品検出](akari-sensors-20261227.md) を経て、[目の作画メモ](akari-eye-proofreading-20261227.md) と [観察・統合・校正の比較](akari-eye-comparison-20261227.md) を実施した。既定の生成経路には組み込んでいない。
+
+保存済みのY比較を[検査ツール](../tools/check_eye_records.py)で読み、観察文の基本項目と作画指示の表記差を点検できる。報告だけを行い、原文の修正・画像の生成・採否の判定は行わない。
 
 ## 日本語から Anima-Turbo で生成する
 

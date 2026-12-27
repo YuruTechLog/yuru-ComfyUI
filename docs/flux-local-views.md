@@ -22,6 +22,8 @@ $work = 'C:\AI\akari-local-views-20261226'
 
 確認後の例。採用済み画像の対応表は UTF-8 の JSON で `{"head-front":"C:/AI/example/head.png"}` のように記入する。キーは `plan.json` の name。未指定の部位を勝手に補わない。
 
+対応表の重複キー・予約名 `source`・未知の方向を拒否し、正面・採用済み画像・深度ガイドは Ollama の起動前に静止 PNG として読み込む。Pillow が必要。CLI は一時フォルダーに書き、準備完了時に指定の出力先を作る。途中で失敗しても同じ新規出力先で再試行できる。ComfyUI の input にコピー済みの参照は共有のため残る。既存の出力先は上書きしない。
+
 ```powershell
 & $py -X utf8 tools/flux_views.py $source "$work\trial2" --facts "$work\trial1\facts.json" --approved "$work\approved.json" --seed 731601
 ```

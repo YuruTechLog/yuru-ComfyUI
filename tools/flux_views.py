@@ -4,9 +4,11 @@ import argparse
 import base64
 import hashlib
 import json
-import shutil
 import sys
+import tempfile
 from pathlib import Path
+
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import anima_prompt_menu as menu
@@ -45,7 +47,7 @@ def describe(notes, model, image=None):
         "format": schema, "options": {"temperature": 0, "num_ctx": 4096 if image else 2048, "num_predict": 480},
         "messages": [{"role": "system", "content": system}, message],
     }, timeout=420)
-    if not result.get("done") or result.get("done_reason") == "length":
+    if not result.get("done") or result.get("done_reason") != "stop":
         raise ValueError("特徴の整理が完了しませんでした。")
     return validate(json.loads(result["message"]["content"]))
 
@@ -116,11 +118,13 @@ def handoff(names):
             if key in names:
                 field = "image" if view == "front" else f"image_{view}"
                 files[field] = names[key]
+        duplicates = [key for key, path in files.items() if list(files.values()).count(path) > 1]
         parts[part] = {
             "files": files,
+            "duplicate_fields": duplicates,
             "missing": [v for v in VIEWS if f"{part}-{v}" not in names],
             "single_view_available": "image" in files,
-            "four_views_available": len(files) == 4,
+            "four_views_available": len(files) == 4 and not duplicates,
         }
     return {
         "base": str(menu.COMFY / "input"),
@@ -130,22 +134,46 @@ def handoff(names):
     }
 
 
+def check_inputs(paths, guides):
+    keys = {n for n, _, _ in plan({"head": "", "body": ""})}
+    if "source" not in paths or set(guides) - keys or set(paths) - keys - {"source"}:
+        raise ValueError("正面画像と計画にある部位・方向の参照名を確認してください。")
+    for src in {Path(p) for p in (*paths.values(), *guides.values())}:
+        if src.suffix.lower() != ".png" or not src.is_file():
+            raise ValueError(f"参照 PNG を確認してください。{src}")
+        try:
+            with Image.open(src, formats=["PNG"]) as image:
+                if image.is_animated:
+                    raise ValueError(f"静止 PNG を指定してください。{src}")
+                image.verify()
+            with Image.open(src, formats=["PNG"]) as image:
+                image.load()
+        except (OSError, SyntaxError) as exc:
+            raise ValueError(f"参照 PNG を読み込めません。{src}") from exc
+
+
 def prepare(out, facts, paths, seed, model, guides=None):
     guides = guides or {}
-    keys = {n for n, _, _ in plan(facts)}
-    if set(guides) - keys or set(paths) - keys - {"source"}:
-        raise ValueError("参照名は計画にある部位と方向で指定してください。")
+    check_inputs(paths, guides)
+    write_plan(out, facts, paths, seed, model, guides)
+
+
+def write_plan(out, facts, paths, seed, model, guides):
     names = {}
     for key, path in {**paths, **{f"depth-{k}": p for k, p in guides.items()}}.items():
         src = Path(path)
-        if src.suffix.lower() != ".png" or not src.is_file():
-            raise ValueError(f"参照 PNG を確認してください。{src}")
-        digest = hashlib.sha256(src.read_bytes()).hexdigest()
+        content = src.read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
         names[key] = f"local-views/{digest}.png"
         dest = menu.COMFY / "input" / names[key]
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists():
-            shutil.copyfile(src, dest)
+            # 中断したコピーが同じハッシュの再試行を妨げないよう、完成後に配置する。
+            with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+                staged = Path(tmp) / dest.name
+                staged.write_bytes(content)
+                if not dest.exists():
+                    staged.rename(dest)
         if hashlib.sha256(dest.read_bytes()).hexdigest() != digest:
             raise ValueError("参照画像のコピーを確認してください。")
     rows = []
@@ -160,6 +188,24 @@ def prepare(out, facts, paths, seed, model, guides=None):
             write_json(out / f"{name}.api.json", g)
     write_json(out / "plan.json", dict(model=model, seed=seed, images=names, views=rows))
     write_json(out / "views-3d.json", handoff(names))
+
+
+def mapping(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"対応表のキーが重複しています。{key}")
+        result[key] = value
+    return result
+
+
+def read_map(path):
+    if not path:
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=mapping)
+    if not isinstance(data, dict) or "source" in data or not all(isinstance(v, str) for v in data.values()):
+        raise ValueError(f"部位・方向と PNG パスの対応表を指定してください。source は予約名です。{path}")
+    return data
 
 
 def main():
@@ -182,14 +228,15 @@ def main():
         parser.error("--read-source は --notes と一緒に指定してください。")
     if args.source.suffix.lower() != ".png" or not args.source.is_file():
         parser.error("正面 PNG を指定してください。")
-    paths = json.loads(args.approved.read_text(encoding="utf-8-sig")) if args.approved else {}
-    if not isinstance(paths, dict) or not all(isinstance(v, str) for v in paths.values()):
-        parser.error("--approved は参照名と PNG パスの対応表です。")
-    guides = json.loads(args.guides.read_text(encoding="utf-8-sig")) if args.guides else {}
-    if not isinstance(guides, dict) or not all(isinstance(v, str) for v in guides.values()):
-        parser.error("--guides は参照名と深度 PNG パスの対応表です。")
-    paths["source"] = args.source
-    args.out.mkdir(parents=True, exist_ok=False)
+    if args.out.exists():
+        parser.error("新規の出力先を指定してください。")
+    try:
+        paths = read_map(args.approved)
+        guides = read_map(args.guides)
+        paths["source"] = args.source
+        check_inputs(paths, guides)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     if args.notes:
         notes = args.notes.read_text(encoding="utf-8-sig").strip()
         if not notes:
@@ -200,11 +247,22 @@ def main():
             facts = describe(notes, args.llm, args.source if args.read_source else None)
         finally:
             menu.stop_servers(children)
-        write_json(args.out / "input.json", dict(model=args.llm, notes=notes, read_source=args.read_source))
     else:
-        facts = validate(json.loads(args.facts.read_text(encoding="utf-8-sig")))
-    write_json(args.out / "facts.json", facts)
-    prepare(args.out, facts, paths, args.seed, args.flux, guides)
+        try:
+            facts = validate(json.loads(args.facts.read_text(encoding="utf-8-sig"), object_pairs_hook=mapping))
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=args.out.parent) as temp:
+        staged = Path(temp) / "plan"
+        staged.mkdir()
+        if args.notes:
+            write_json(staged / "input.json", dict(model=args.llm, notes=notes, read_source=args.read_source))
+        write_json(staged / "facts.json", facts)
+        write_plan(staged, facts, paths, args.seed, args.flux, guides)
+        if args.out.exists():
+            parser.error("出力先が既に存在します。")
+        staged.rename(args.out)
     print(f"準備完了（未投入） {args.out}")
 
 

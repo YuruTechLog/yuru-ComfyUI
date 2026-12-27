@@ -18,9 +18,14 @@ AXES = {"+X": -90, "+Z": 0, "-X": 90, "-Z": 180}
 
 def metadata(path):
     with path.open("rb") as stream:
-        magic, version, total, length, kind = struct.unpack("<4sIII4s", stream.read(20))
+        header = stream.read(20)
+        if len(header) != 20:
+            raise ValueError("GLB のヘッダーが途中で切れています。")
+        magic, version, total, length, kind = struct.unpack("<4sIII4s", header)
         if (magic, version, kind) != (b"glTF", 2, b"JSON") or total != path.stat().st_size:
             raise ValueError("GLB 2.0 のヘッダーを確認してください。")
+        if not 0 < length <= total - len(header):
+            raise ValueError("GLB の JSON チャンク長を確認してください。")
         data = json.loads(stream.read(length))
     for resource in data.get("buffers", []) + data.get("images", []):
         if "uri" in resource and not resource["uri"].startswith("data:"):
@@ -71,17 +76,28 @@ def project(vertices, faces, yaw, scale, radius, size):
     return Image.fromarray(image.clip(0, 255).astype("uint8"))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("glb", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--front", required=True, choices=AXES, help="Y 上向きの GLB の正面軸")
-    args = parser.parse_args()
+    # argparse が -X と -Z を別オプションと解釈しないようにする。
+    argv = list(argv)
+    for i in range(len(argv) - 2, -1, -1):
+        if argv[i] == "--front" and argv[i + 1] in ("-X", "-Z"):
+            argv[i:i+2] = ["--front=" + argv[i + 1]]
+    return parser.parse_args(argv)
+
+
+def main():
+    args = parse_args(sys.argv[1:])
     report = inventory(metadata(args.glb))
     with args.glb.open("rb") as f:
         report["sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
     scene = trimesh.load(args.glb, file_type="glb", force="scene", skip_materials=True)
     mesh = scene.to_geometry()
+    if not isinstance(mesh, trimesh.Trimesh) or not len(mesh.faces):
+        raise ValueError("深度の投影には三角形を持つメッシュが必要です。")
     vertices = np.asarray(mesh.vertices) - mesh.bounds.mean(axis=0)
     radius = np.linalg.norm(vertices[:, [0, 2]], axis=1).max()
     if radius <= 0 or not np.isfinite(vertices).all():

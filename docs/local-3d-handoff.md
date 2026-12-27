@@ -20,6 +20,8 @@
 - RTX 5060 Laptop 8 GB での形状生成は未確認。[TRELLIS](https://github.com/microsoft/TRELLIS)の公式要件は Linux・16 GB 以上、[TRELLIS.2](https://github.com/microsoft/TRELLIS.2) は Linux・24 GB 以上。省メモリ実装の報告はこの PC での動作保証にならない。
 - 頭部の VRM 試験では正面・開眼・閉口、顔検出、頭と髪のメッシュ分離、名前末尾の `_0` や `_1`、UV と先頭材質の画像を確認する。片目を覆う前髪、別メッシュの三日月飾りの欠落に注意する。作者の確認環境は macOS。Windows での Blender、MPFB、VRM Add-on、MediaPipe の組み合わせは未検証。
 
+同一部位でファイル内容の SHA-256 が重なる方向は `duplicate_fields` に列挙し、`four_views_available` を false にする。4方向が異なるファイルでも、実際の向きと採否は人が確認する。メタデータだけ違う同一画素の画像はこの検査で分からない。
+
 ## GLB を深度ガイドに戻す
 
 ローカルの `C:\AI\akari-local-views-20261226\compare.html` で、今回の素体の深度を基準絵や過去の角度実験に重ねて確認できる。右 15〜90 度の 5 方向、陰影・深度・骨格、2 シードの計 30 枚を読み込む。角度は入力値で、生成結果の実測値ではない。比較画面は既存の実験フォルダーを相対パスで参照する。
@@ -31,6 +33,8 @@ $py = 'C:\AI\ComfyUI-current-check\python_embeded\python.exe'
 $work = 'C:\AI\akari-local-views-20261226'
 & $py -X utf8 tools/glb_views.py C:\AI\LoRA\supine-human-model\assets\human_posed.glb "$work\glb" --front +X
 ```
+
+正面軸は `+X`、`+Z`、`-X`、`-Z` から選ぶ。負の軸でも `--front -X` と `--front=-X` の両方を使える。
 
 既存の NumPy、Pillow、trimesh を使う。新規フォルダーに構成とハッシュの `mesh.json`、一覧の `views.png`、近い面が明るい 768 四方の深度 PNG を出す。正面、右 15・30・45・60・90 度、背面、左 90 度を同一縮尺の正投影で確認する。実測した既存素体は 1 メッシュ、1,578 三角形、UV あり、画像・スキン・アニメーションは各 0。腕を下ろした全身なので、衣装付き T ポーズや頭部のガイドには流用しない。
 

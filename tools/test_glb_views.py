@@ -14,6 +14,23 @@ np = views.np
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_front_axis_argument_and_rotation(self):
+        for axis, point in {"+X": [1, 0, 0], "-X": [-1, 0, 0],
+                            "+Z": [0, 0, 1], "-Z": [0, 0, -1]}.items():
+            for flags in (["--front", axis], ["--front=" + axis]):
+                args = views.parse_args(["source.glb", "out", *flags])
+                self.assertEqual(args.front, axis)
+                angle = np.deg2rad(views.AXES[args.front])
+                self.assertAlmostEqual(point[2] * np.cos(angle) - point[0] * np.sin(angle), 1)
+
+    def test_truncated_glb(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "short.glb"
+            for payload in (b"glTF", struct.pack("<4sIII4s", b"glTF", 2, 22, 64, b"JSON") + b"{}"):
+                path.write_bytes(payload)
+                with self.assertRaises(ValueError):
+                    views.metadata(path)
+
     def test_nearest_surface_in_either_order(self):
         points = np.array([[-1, -1, 0], [1, -1, 0], [0, 1, 0]])
         vertices = np.vstack([points, points + [0, 0, 1]])
